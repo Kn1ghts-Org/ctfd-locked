@@ -147,3 +147,65 @@ jobs:
           docker compose --env-file .env.locked \
             -f compose.locked.yml \
             --profile runner down -v
+
+  browser-gateway:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      COMPOSE_FILE: compose.locked.yml:tests/kn1ghts/ui/compose.gateway.yml
+      COMPOSE_PROFILES: runner
+      KN1GHTS_ORIGIN: https://localhost:8444
+      KN1GHTS_GATEWAY_LOOPBACK: '1'
+      KN1GHTS_SCREENSHOTS: gateway-evidence
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Prepare the synthetic Linux stack
+        run: |
+          pip install -r requirements-locked.txt
+          python scripts/locked_init.py
+          python scripts/locked_dev_cert.py
+          docker build -t ctfd-locked-web:dev -f examples/web/Dockerfile .
+          docker compose --env-file .env.locked up --build --wait --wait-timeout 240 -d
+          curl --fail --silent --show-error --retry 15 --retry-all-errors \
+            --cacert deploy/secrets/dev.crt "$KN1GHTS_ORIGIN/setup" >/dev/null
+      - name: Install Chromium and trust the disposable TLS certificate
+        run: |
+          npm install --prefix "$RUNNER_TEMP/kn1ghts-browser" --no-save playwright@1.65.1
+          node "$RUNNER_TEMP/kn1ghts-browser/node_modules/playwright/cli.js" install --with-deps chromium
+          sudo apt-get install -y libnss3-tools
+          mkdir -p "$HOME/.pki/nssdb"
+          if [ ! -f "$HOME/.pki/nssdb/cert9.db" ]; then
+            certutil -N --empty-password -d "sql:$HOME/.pki/nssdb"
+          fi
+          certutil -A -t 'C,,' -n KN1GHTS-gateway-CI \
+            -d "sql:$HOME/.pki/nssdb" -i deploy/secrets/dev.crt
+      - name: Exercise gateway through the participant browser
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/kn1ghts-browser/node_modules"
+          export NODE_EXTRA_CA_CERTS="$PWD/deploy/secrets/dev.crt"
+          mkdir -p "$KN1GHTS_SCREENSHOTS"
+          node tests/kn1ghts/ui/resources-live.cjs
+          if [ -n "$(docker ps -aq --filter label=ctfd.locked=true)" ] ||
+             [ -n "$(docker network ls -q --filter label=ctfd.locked=true)" ]; then
+            echo 'Synthetic challenge containers or networks remain after stop.'
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-gateway-evidence
+          path: gateway-evidence/
+          if-no-files-found: ignore
+      - name: Collect disposable stack status
+        if: failure()
+        run: docker compose --env-file .env.locked ps -a
+      - name: Clean up disposable gateway stack
+        if: always()
+        run: |
+          if [ -f .env.locked ]; then
+            docker compose --env-file .env.locked down -v
+          fi

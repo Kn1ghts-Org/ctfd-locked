@@ -163,10 +163,14 @@ async function connectAndSolve(page, mission, width) {
   try {
     const evidence = instance.getByRole("link", { name: "Download evidence" });
     await evidence.waitFor();
-    const href = await evidence.getAttribute("href");
-    const response = await instance.request.get(
-      new URL(href, instance.url()).href,
+    const gateway = new URL(instance.url());
+    assert.equal(gateway.protocol, "https:");
+    assert.notEqual(gateway.hostname, new URL(origin).hostname);
+    const downloading = instance.waitForResponse(
+      (reply) => new URL(reply.url()).pathname === "/evidence",
     );
+    await evidence.click();
+    const response = await downloading;
     assert.equal(response.status(), 200, "Authorized gateway evidence");
     const solution = solveSyntheticRecords(await response.body());
     await snapshot(page, "native-instance-" + width + ".png");
@@ -314,12 +318,11 @@ async function main() {
           .click();
         await agent
           .locator("#locked-status")
-          .filter({ hasText: /Private instance: (stopping|stopped)/ })
+          .filter({ hasText: "Private instance: stopped" })
           .waitFor();
-        assert(
-          ["stopping", "stopped"].includes(
-            (await json(teammate, resource(mission.id, "instance"))).status,
-          ),
+        assert.equal(
+          (await json(teammate, resource(mission.id, "instance"))).status,
+          "stopped",
         );
       }
 
