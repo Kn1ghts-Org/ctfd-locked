@@ -1,0 +1,26 @@
+# Use only with a fresh disposable Linux test stack.
+services:
+  ctfd:
+    environment:
+      KN1GHTS_ENABLED: 'true'
+    volumes:
+      - ./tests/kn1ghts/ui/gateway_fixture.py:/opt/CTFd/gateway_fixture.py:ro
+    entrypoint:
+      - /bin/bash
+      - -ec
+      - |
+        python ping.py
+        flask db upgrade
+        exec gunicorn 'gateway_fixture:create_gateway_fixture()' --bind 0.0.0.0:8000 --worker-class gevent
+  worker:
+    environment:
+      KN1GHTS_ENABLED: 'true'
+      FLASK_APP: gateway_fixture:create_gateway_fixture
+    volumes:
+      - ./tests/kn1ghts/ui/gateway_fixture.py:/opt/CTFd/gateway_fixture.py:ro
+  watchdog:
+    environment:
+      KN1GHTS_ENABLED: 'true'
+      FLASK_APP: gateway_fixture:create_gateway_fixture
+    volumes:
+      - ./tests/kn1ghts/ui/gateway_fixture.py:/opt/CTFd/gateway_fixture.py:ro

@@ -41,7 +41,10 @@ services:
       ctfd:
         condition: service_healthy
   db:
-    image: mariadb:10.11
+    image: ctfd-locked-mariadb:ci
+    build:
+      context: .
+      dockerfile: deploy/images/mariadb.Dockerfile
     environment:
       MARIADB_DATABASE: ctfd
       MARIADB_USER: ctfd
@@ -54,7 +57,10 @@ services:
       timeout: 5s
       retries: 20
   cache:
-    image: redis:7-alpine
+    image: ctfd-locked-redis:ci
+    build:
+      context: .
+      dockerfile: deploy/images/redis.Dockerfile
     command: ["redis-server", "--appendonly", "yes"]
     volumes: ["redis:/data"]
   runner:
@@ -76,7 +82,10 @@ services:
       - runner-state:/state
   gateway:
     profiles: ["runner"]
-    image: nginx:stable
+    image: ctfd-locked-nginx:ci
+    build:
+      context: .
+      dockerfile: deploy/images/nginx.Dockerfile
     network_mode: host
     depends_on: [ctfd, runner]
     volumes:
