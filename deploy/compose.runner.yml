@@ -1,9 +1,7 @@
 name: locked-runner
 services:
   runner:
-    build:
-      context: ..
-      dockerfile: runner/Dockerfile
+    image: ${LOCKED_RUNNER_IMAGE:?Set the verified runner image digest}
     restart: unless-stopped
     network_mode: host
     environment:

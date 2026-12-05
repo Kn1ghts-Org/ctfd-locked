@@ -44,6 +44,8 @@ The CLI prompts for a personal CTFd API token, keeps it in memory, and obtains a
 
 ## Production: two hosts
 
+Use the [release candidate runbook](RELEASE_DEPLOYMENT.md) for exact commands, digest selection, network setup, and backup and restore validation.
+
 Start from the [platform environment template](../.env.platform.example) and [runner environment template](../.env.runner.example): copy them to `.env.platform` and `.env.runner`, fill every blank value, and restrict each file to its host operator (`chmod 600`). Generate separate high-entropy database, session, digest and service secrets; `LOCKED_ENCRYPTION_KEY` must be a valid Fernet key. Set the same service token on both hosts. Keep keys and TLS files in the approved secret store. The sample hostnames use reserved example domains and must be replaced before deployment.
 
 1. Run `deploy/compose.platform.yml` on the platform host with `.env.platform`. Run `deploy/compose.runner.yml` on a dedicated Linux host with `.env.runner`. Invoke Compose with `--env-file` pointing to the corresponding file.
