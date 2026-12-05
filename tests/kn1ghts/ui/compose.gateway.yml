@@ -15,6 +15,12 @@ services:
   worker:
     environment:
       KN1GHTS_ENABLED: 'true'
+      FLASK_APP: gateway_fixture:create_gateway_fixture
+    volumes:
+      - ./tests/kn1ghts/ui/gateway_fixture.py:/opt/CTFd/gateway_fixture.py:ro
   watchdog:
     environment:
       KN1GHTS_ENABLED: 'true'
+      FLASK_APP: gateway_fixture:create_gateway_fixture
+    volumes:
+      - ./tests/kn1ghts/ui/gateway_fixture.py:/opt/CTFd/gateway_fixture.py:ro
