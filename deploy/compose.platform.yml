@@ -1,7 +1,6 @@
 name: locked-platform
 x-platform: &platform
-  build:
-    context: ..
+  image: ${LOCKED_PLATFORM_IMAGE:?Set the verified platform image digest}
   env_file: ../.env.platform
   environment:
     DATABASE_URL: mysql+pymysql://ctfd:${MYSQL_PASSWORD:?Set platform secrets}@db/ctfd
@@ -42,7 +41,7 @@ services:
       ctfd:
         condition: service_healthy
   db:
-    image: mariadb:10.11
+    image: ${LOCKED_MARIADB_IMAGE:?Set the verified MariaDB image digest}
     restart: unless-stopped
     environment:
       MARIADB_DATABASE: ctfd
@@ -56,7 +55,7 @@ services:
       timeout: 5s
       retries: 20
   cache:
-    image: redis:7-alpine
+    image: ${LOCKED_REDIS_IMAGE:?Set the verified Redis image digest}
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
     volumes: ["redis:/data"]
