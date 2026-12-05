@@ -1,0 +1,6 @@
+<p class="my-3">
+  {% trans %}Solve history charts are unavailable.{% endtrans %}
+  {% if scores_visible() %}
+    <a href="{{ url_for('scoreboard.listing') }}">{% trans %}Scoreboard{% endtrans %}</a>
+  {% endif %}
+</p>

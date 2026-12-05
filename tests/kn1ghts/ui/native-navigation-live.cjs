@@ -271,7 +271,6 @@ async function main() {
     const storageState = await agent.context().storageState();
     const navigation = [];
     const ratios = [];
-    const aggregateErrors = [];
     for (const width of widths) {
       const page = await browser.newPage({
         viewport: { width, height: 820 },
@@ -295,16 +294,19 @@ async function main() {
         storageState,
         reducedMotion: "reduce",
       });
-      const recordProfileError = (error) => {
-        // The core profile modules initialize before the event plugin script.
-        // Keep reporting their denied aggregate-history errors until the core
-        // chart can be guarded before initialization.
-        if (/this\.solves|reading '(data|map|count)'/.test(error.message))
-          aggregateErrors.push(error.message);
-        else recordError(error);
-      };
-      profiles.on("page", (tab) => tab.on("pageerror", recordProfileError));
+      const historyRequests = [];
+      profiles.on("page", (tab) => tab.on("pageerror", recordError));
+      profiles.on("request", (request) => {
+        const pathname = new URL(request.url()).pathname;
+        if (
+          /^\/api\/v1\/(teams|users)\/[^/]+\/(solves|fails|awards)$/.test(
+            pathname,
+          )
+        )
+          historyRequests.push(pathname);
+      });
       await checkNativeTeams(profiles, width);
+      assert.deepEqual(historyRequests, []);
       await profiles.close();
       await checkAgency(page, staff, width, slug);
       assert.deepEqual(errors, []);
@@ -331,13 +333,6 @@ async function main() {
         ":1 minimum. Loopback TTFB samples (ms): " +
         navigation.join(", "),
     );
-    if (aggregateErrors.length)
-      console.log(
-        engine +
-          ": " +
-          aggregateErrors.length +
-          " native profile chart exceptions from restricted aggregate history during initialization.",
-      );
   } finally {
     await browser.close();
   }
