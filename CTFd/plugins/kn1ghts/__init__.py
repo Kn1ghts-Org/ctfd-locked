@@ -51,6 +51,7 @@ def load(app):
             register_plugin_script(
                 script if app.config["APPLICATION_ROOT"] == "/" else script.lstrip("/")
             )
+
         @app.context_processor
         def native_solve_history_policy():
             return {"kn1ghts_restrict_solve_history": not is_admin()}
