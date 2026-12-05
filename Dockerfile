@@ -22,19 +22,23 @@ RUN pip install --no-cache-dir -r requirements.txt \
         if [ -f "$d/requirements.txt" ]; then \
             pip install --no-cache-dir -r "$d/requirements.txt";\
         fi; \
-    done;
+    done \
+    && python -m pip uninstall -y setuptools wheel pip
 
 
 FROM python:3.11-slim-bookworm AS release
 WORKDIR /opt/CTFd
 
-# hadolint ignore=DL3008
+# Refresh distro packages in the runtime image and omit Python build tools.
+# hadolint ignore=DL3005,DL3008
 RUN apt-get update \
+    && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends \
         libffi8 \
         libssl3 \
     && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && python -m pip uninstall -y setuptools wheel pip
 
 COPY --chown=1001:1001 . /opt/CTFd
 

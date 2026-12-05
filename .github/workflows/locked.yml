@@ -65,9 +65,10 @@ jobs:
       - run: pip install -r requirements-locked.txt
       - run: python scripts/locked_init.py
       - run: python scripts/locked_dev_cert.py
-      - run: docker build -t ctfd-locked-web:dev -f examples/web/Dockerfile .
-      - run: docker build -t ctfd-locked-tcp:dev -f examples/tcp/Dockerfile .
-      - run: docker compose --env-file .env.locked -f compose.locked.yml --profile runner up --build --wait --wait-timeout 240 -d
+      - run: docker build --pull -t ctfd-locked-web:dev -f examples/web/Dockerfile .
+      - run: docker build --pull -t ctfd-locked-tcp:dev -f examples/tcp/Dockerfile .
+      - run: docker compose --env-file .env.locked -f compose.locked.yml --profile runner build --pull
+      - run: docker compose --env-file .env.locked -f compose.locked.yml --profile runner up --no-build --wait --wait-timeout 240 -d
       - name: Exercise full stack (100 teams)
         run: |
           (
@@ -93,7 +94,7 @@ jobs:
           : > locked-scan-errors.txt
           findings=0
           scan_errors=0
-          for image in ctfd-locked-platform:ci ctfd-locked-runner:ci ctfd-locked-web:dev ctfd-locked-tcp:dev mariadb:10.11 redis:7-alpine nginx:stable; do
+          for image in ctfd-locked-platform:ci ctfd-locked-runner:ci ctfd-locked-web:dev ctfd-locked-tcp:dev ctfd-locked-mariadb:ci ctfd-locked-redis:ci ctfd-locked-nginx:ci; do
             report="trivy-${image//[:\/]/_}.json"
             printf '%s ' "$image" >> locked-image-digests.txt
             docker image inspect "$image" \
