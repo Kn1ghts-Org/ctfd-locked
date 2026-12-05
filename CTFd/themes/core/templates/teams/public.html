@@ -182,7 +182,7 @@
 
       <div class="clearfix"></div>
 
-      {% if config.get("KN1GHTS_EVENT_ENABLED") and not is_admin() %}
+      {% if kn1ghts_restrict_solve_history %}
         {% include "components/restricted-solve-history.html" %}
       {% else %}
       <div class="row" x-data="TeamGraphs">

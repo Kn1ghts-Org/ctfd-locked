@@ -10,6 +10,7 @@ from CTFd.plugins.kn1ghts.onboarding import active_rules, publish_rules
 from CTFd.plugins.kn1ghts.policy import protect_participant_routes, protect_response
 from CTFd.plugins.kn1ghts.projections import shell
 from CTFd.plugins.migrations import upgrade
+from CTFd.utils.user import is_admin
 
 api.register_blueprint(author_api)
 
@@ -50,5 +51,9 @@ def load(app):
             register_plugin_script(
                 script if app.config["APPLICATION_ROOT"] == "/" else script.lstrip("/")
             )
+        @app.context_processor
+        def native_solve_history_policy():
+            return {"kn1ghts_restrict_solve_history": not is_admin()}
+
         app.before_request(protect_participant_routes)
         app.after_request(protect_response)
