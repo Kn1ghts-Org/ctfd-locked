@@ -52,6 +52,20 @@ jobs:
         run: |
             docker compose -f docker-compose.yml config
 
+      - name: Validate release Compose configuration
+        run: |
+          cp .env.platform.example .env.platform
+          cp .env.runner.example .env.runner
+          digest="$(printf '%064d' 0)"
+          for role in PLATFORM MARIADB REDIS; do
+            echo "LOCKED_${role}_IMAGE=registry.example.test/locked/${role,,}@sha256:$digest" >> .env.platform
+          done
+          printf '%s\n' MYSQL_PASSWORD=config-check MYSQL_ROOT_PASSWORD=config-check >> .env.platform
+          echo "LOCKED_RUNNER_IMAGE=registry.example.test/locked/runner@sha256:$digest" >> .env.runner
+          echo LOCKED_SERVICE_TOKEN=config-check >> .env.runner
+          docker compose --env-file .env.platform -f deploy/compose.platform.yml config --quiet
+          docker compose --env-file .env.runner -f deploy/compose.runner.yml config --quiet
+
       - name: Lint translations
         run: |
           make translations-lint
