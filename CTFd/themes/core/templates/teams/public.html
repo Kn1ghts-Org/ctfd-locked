@@ -182,6 +182,9 @@
 
       <div class="clearfix"></div>
 
+      {% if config.get("KN1GHTS_EVENT_ENABLED") and not is_admin() %}
+        {% include "components/restricted-solve-history.html" %}
+      {% else %}
       <div class="row" x-data="TeamGraphs">
         <div class="col-md-6 d-none d-md-block d-lg-block py-4">
           <div class="progress">
@@ -242,6 +245,7 @@
           </div>
         </div>
       </div>
+      {% endif %}
     {% else %}
       <div class="row min-vh-25">
         <h3 class="opacity-50 text-center w-100 justify-content-center align-self-center">
