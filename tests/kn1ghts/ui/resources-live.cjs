@@ -114,9 +114,24 @@ async function openDossier(page, mission) {
 }
 
 async function download(page, locate) {
-  const pending = page.waitForEvent("download");
-  await locate.click();
+  const usesFetch = await locate.evaluate((element) => element.tagName === "BUTTON");
+  const pending = page.waitForEvent("download").catch(() => null);
+  if (usesFetch) {
+    const [response] = await Promise.all([
+      page.waitForResponse((reply) =>
+        /\/api\/v1\/locked\/artifacts\/\d+\/download$/.test(
+          new URL(reply.url()).pathname,
+        ),
+      ),
+      locate.click(),
+    ]);
+    assert.equal(response.status(), 200, "Team artifact download response");
+    assert.match(response.headers()["content-disposition"] || "", /^attachment/);
+  } else {
+    await locate.click();
+  }
   const file = await pending;
+  assert(file, "Browser did not download the team artifact");
   const parts = [];
   for await (const part of await file.createReadStream()) parts.push(part);
   const bytes = Buffer.concat(parts);
