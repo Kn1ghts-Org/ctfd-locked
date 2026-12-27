@@ -10,7 +10,7 @@
 }
 
 .briefing-dialog::backdrop {
-  background: rgb(16 20 25 / 90%);
+  background: rgb(9 10 8 / 91%);
 }
 
 .briefing-inner {
@@ -71,102 +71,229 @@
   background: var(--inset);
 }
 
-.briefing-scene {
-  position: relative;
-  max-height: 42vh;
-  overflow: hidden;
-  border: 1px solid var(--line);
-}
-
-.briefing-scene img {
-  display: block;
+.briefing-dialog:has(.director-briefing:not([hidden])) {
+  max-width: none;
+  max-height: none;
   width: 100%;
-  height: auto;
-  max-height: 42vh;
-  object-fit: fill;
+  height: 100dvh;
+  margin: 0;
+  border: 0;
+  background: var(--bg);
 }
-
-.scene-focus {
-  display: none;
+body:has(.briefing-dialog[open]) {
+  overflow: hidden;
+}
+.briefing-inner:has(.director-briefing:not([hidden])) {
+  padding: 0;
+}
+.briefing-inner:has(.director-briefing:not([hidden])) > h1 {
   position: absolute;
-  outline: 2px solid var(--brass);
-  background: rgb(199 166 107 / 12%);
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
-
-[data-focus="desk"] .scene-focus,
-[data-focus="phone"] .scene-focus,
-[data-focus="board"] .scene-focus {
-  display: block;
+.director-briefing {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding-bottom: clamp(1rem, 4svh, 4rem);
 }
-
-[data-focus="desk"] .scene-focus {
-  inset: 57% 45% 25% 34%;
+.stage-intro .portrait {
+  width: min(70svh, 62%);
+  left: 53%;
 }
-[data-focus="phone"] .scene-focus {
-  inset: 58% 25% 27% 62%;
+.director-briefing:is(
+    [data-focus="desk"],
+    [data-focus="phone"],
+    [data-focus="board"]
+  )
+  .portrait {
+  opacity: 0;
 }
-[data-focus="board"] .scene-focus {
-  inset: 14% 8% 49% 62%;
+.director-briefing[data-focus="desk"] .set {
+  transform-origin: 31% 68%;
+  transform: scale(1.94);
 }
-
-.briefing-nav-preview {
+.director-briefing[data-focus="phone"] .set {
+  transform-origin: 76% 58%;
+  transform: scale(2.28);
+}
+.director-briefing[data-focus="board"] .set {
+  transform-origin: 92% 7%;
+  transform: scale(1.98);
+}
+.director-briefing[data-focus="rules"] .portrait {
+  transform: translateX(-50%) scale(1.08);
+}
+.scene-bar {
   display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  padding: 8px 12px;
-  border: 1px solid var(--line);
-  color: var(--muted);
+  justify-content: space-between;
+  align-items: start;
+  padding: 1.75rem var(--gap);
+  gap: 1rem;
+  min-height: 42svh;
 }
-
-[data-focus="board"] .briefing-nav-preview {
-  border-color: var(--brass);
-  color: var(--ink);
+.scene-bar .eyebrow {
+  padding: 0.7rem 0;
 }
-
-.director-dialogue {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-top: 16px;
+.director-briefing .dialogue {
+  width: calc(100% - var(--gap) * 2);
 }
-
-.director-dialogue img {
-  width: clamp(52px, 15vw, 84px);
-  height: auto;
-}
-
-.director-dialogue [data-director-line] {
-  font-size: clamp(1rem, 3vw, 1.3rem);
-}
-
-.briefing-transcript {
-  margin-top: 8px;
-}
-
-.briefing-transcript summary {
-  min-height: 44px;
-  padding-block: 10px;
+[data-director-line] {
   cursor: pointer;
+}
+.briefing-transcript {
+  margin-right: auto;
+}
+.briefing-transcript summary {
+  list-style: none;
+}
+.briefing-transcript summary::-webkit-details-marker {
+  display: none;
+}
+.briefing-transcript ol {
+  z-index: 1;
+  position: absolute;
+  bottom: 4.4rem;
+  left: 1rem;
+  width: min(40rem, 100% - 2rem);
+  max-height: 55dvh;
+  overflow: auto;
+  margin: 0;
+  background: var(--inset);
+  padding: 1.3rem 1.5rem 1.3rem 2.9rem;
+  border: 1px solid var(--rim);
+  font: 1rem/1.55 var(--serif);
+}
+.briefing-transcript li + li {
+  margin-top: 0.65rem;
+}
+.briefing-transcript li::marker {
   color: var(--brass);
 }
-
-.briefing-transcript ol {
-  padding-inline-start: 24px;
-}
-
 .rules-body {
   min-height: 5rem;
   max-height: min(50dvh, 28rem);
   overflow: auto;
-  padding: 16px;
-  border: 1px solid var(--line);
-  background: var(--inset);
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border: 1px solid var(--rim);
+  background: #ebdaba;
+  color: var(--paper-ink);
+  font: 1.05rem/1.75 var(--serif);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+@media (min-width: 768px) {
+  .rules-body {
+    background: var(--paper) url("../assets/stationery.webp") center / 57rem;
+    font-size: 1.2rem;
+  }
+}
+.briefing-dialog:not(:has(.director-briefing:not([hidden]))) {
+  border: 1px solid var(--rim);
+  background: var(--inset);
+}
+[data-briefing-status]:not(:empty) {
+  margin-bottom: 1rem;
+}
+.briefing-actions {
+  justify-content: end;
+}
+.briefing-actions .action {
+  min-width: 9rem;
+}
 
+.kn-outro:has([data-outro-scene]:not([hidden])) {
+  max-width: 76rem;
+  padding: 1.2rem;
+}
+[data-outro-scene] {
+  display: grid;
+  align-items: end;
+  padding: clamp(1rem, 3vw, 2.25rem);
+  min-height: min(68svh, 48rem);
+  margin: 1rem 0;
+}
+[data-outro-scene]:not([data-summary-only]) {
+  padding-top: min(40svh, 26rem);
+}
+[data-outro-line] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+[data-summary-only] {
+  min-height: auto;
+}
+[data-summary-only] .stage {
+  display: none;
+}
+.stage-outro .portrait {
+  width: min(45svh, 56%);
+  left: 55%;
+  top: 3%;
+}
+[data-outro-report] li {
+  padding: 1rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+@media (max-width: 767px) {
+  .director-briefing {
+    grid-template-rows: auto 1fr;
+    align-content: center;
+  }
+  .scene-bar {
+    padding: 1rem;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    align-content: start;
+    min-height: auto;
+  }
+  .scene-bar .eyebrow {
+    font-size: 0.78rem;
+  }
+  .scene-bar .tools {
+    margin-left: auto;
+  }
+  .scene-bar .tool {
+    font-size: 0.9rem;
+  }
+  .director-briefing .playback {
+    flex-wrap: wrap;
+  }
+  .director-briefing .advance {
+    width: 100%;
+    border-top: 1px solid var(--line);
+  }
+  .director-briefing .dialogue {
+    width: calc(100% - 1.6rem);
+  }
+  .director-briefing .spoken {
+    min-height: 5em;
+  }
+  .briefing-transcript ol {
+    bottom: 6.3rem;
+  }
+  .kn-outro:has([data-outro-scene]:not([hidden])) {
+    padding: 0.75rem;
+  }
+  [data-outro-scene] {
+    padding-inline: 0.5rem;
+  }
+  [data-outro-scene]:not([data-summary-only]) {
+    min-height: auto;
+    padding-top: 0;
+  }
+  [data-outro-scene] .playback {
+    flex-wrap: wrap;
+  }
+}
 @media (max-width: 480px) {
   .briefing-actions .action {
     flex: 1 0 auto;
+  }
+  .scene-bar .eyebrow {
+    width: 100%;
   }
 }

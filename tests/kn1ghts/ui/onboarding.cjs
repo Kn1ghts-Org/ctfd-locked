@@ -172,6 +172,7 @@ async function run() {
       if (screenshots)
         await page.screenshot({
           path: path.join(screenshots, `director-${width}.png`),
+          animations: "disabled",
         });
       await page.reload();
       await waitForLine(

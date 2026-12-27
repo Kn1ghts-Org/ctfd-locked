@@ -137,10 +137,20 @@ export function mountOnboarding(
   function showIntro() {
     const [line, focus] = dialogue[checkpoint];
     screen("Meet the director");
-    find("briefing-scene").dataset.focus = focus;
+    const location = {
+      room: "Director’s office",
+      desk: "Dossier desk",
+      phone: "Spy phone",
+      board: "Wanted board",
+      rules: "Event rules",
+    };
+    find("briefing-scene").textContent =
+      `${checkpoint + 1} / ${dialogue.length}  ·  ${location[focus]}`;
+    director.querySelector("details").open = false;
     director.dataset.focus = focus;
     find("director-line").textContent = line;
     director.hidden = false;
+    dialog.scrollTop = 0;
     next.textContent =
       checkpoint === dialogue.length - 1 ? "Continue to rules" : "Next";
   }
@@ -283,6 +293,7 @@ export function mountOnboarding(
     }
   }
 
+  find("director-line").addEventListener("click", () => next.click());
   next.addEventListener("click", () =>
     run(() =>
       checkpoint === dialogue.length - 1
@@ -312,6 +323,12 @@ export function mountOnboarding(
     rulesTrigger = undefined;
   });
   dialog.addEventListener("keydown", (event) => {
+    const transcript = director.querySelector("details");
+    if (event.key === "Escape" && transcript.open && !director.hidden) {
+      event.preventDefault();
+      transcript.open = false;
+      transcript.querySelector("summary").focus();
+    }
     if (
       event.defaultPrevented ||
       event.key !== "Enter" ||

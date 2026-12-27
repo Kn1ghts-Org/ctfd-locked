@@ -1,6 +1,6 @@
 .skip-link {
   position: fixed;
-  z-index: 3;
+  z-index: 5;
   inset: 8px auto auto 8px;
 }
 .skip-link:not(:focus) {
@@ -8,213 +8,496 @@
 }
 .masthead {
   position: sticky;
-  z-index: 2;
   top: 0;
+  z-index: 3;
   background: var(--bg);
-  border-bottom: 1px solid #514635;
 }
 .topbar {
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  column-gap: 20px;
-  max-width: 84rem;
+  align-items: center;
+  gap: 1rem;
+  max-width: 125rem;
   margin: auto;
-  padding: 4px clamp(8px, 3vw, 32px);
+  min-height: clamp(64px, 8.8svh, 96px);
+  padding: 0 var(--gap);
+}
+.topbar nav,
+.utilities {
+  display: flex;
+  align-items: center;
 }
 .topbar nav {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 4px;
+  gap: clamp(0.65rem, 2.6vw, 3.8rem);
 }
 .topbar a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  gap: 0.35em;
   min-height: 44px;
-  padding-inline: 8px;
-  font-size: 0.875rem;
   text-decoration: none;
+  transition: color 140ms;
+}
+.topbar nav a {
+  position: relative;
+  font-size: clamp(0.9rem, 1.07vw, 1.08rem);
+  font-weight: 500;
+  letter-spacing: 0.025em;
+  color: #d9d5cc;
 }
 .topbar a:hover,
 .topbar a[aria-current="page"] {
   color: var(--brass);
 }
-.topbar a[aria-current="page"] {
-  text-decoration: underline;
-  text-underline-offset: 0.35em;
+.topbar nav a::after {
+  content: "";
+  position: absolute;
+  height: 1px;
+  inset: auto 10% 4px;
+  background: var(--brass);
+  transform: scaleX(0);
+  transition: transform 180ms;
+}
+.topbar nav a:hover::after,
+.topbar nav a[aria-current="page"]::after {
+  transform: scaleX(1);
 }
 .wordmark {
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.105em;
+  font: 500 clamp(1.08rem, 1.62vw, 1.8rem)/1 var(--title);
+  padding-top: 0.24em;
+}
+.wordmark::before {
+  content: "";
+  width: 1.27em;
+  height: 1.45em;
+  margin: -0.29em 0.12em 0 0;
+  background: url("../assets/knight.svg") center / contain no-repeat;
+}
+.topbar .tool {
+  color: #dbd3c4;
+  padding-inline: 0.55rem;
+}
+.topbar .tool .icon {
+  width: 18px;
+  height: 18px;
+  color: inherit;
+}
+.topbar .exit {
+  margin-left: 0.5rem;
 }
 .room-main {
-  width: min(100%, 78rem);
+  position: relative;
+  isolation: isolate;
   margin-inline: auto;
-  padding: 16px clamp(12px, 3vw, 32px) 32px;
-  scroll-margin-top: 10rem;
+  padding: 1.5rem max(4vw, calc((100% - 78rem) / 2)) 3rem;
+  min-height: calc(100svh - 80px);
+  overflow-wrap: anywhere;
+}
+.room-main:not(:has(.office:not([hidden])))::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(#0c0d0cc9, #0c0d0cee),
+    url("../assets/wall.webp") center / cover no-repeat;
+}
+.room-main :is(h1, a, button, input, [tabindex]) {
+  scroll-margin-top: 6rem;
 }
 .room-main h1 {
-  font-size: clamp(1.5rem, 3vw, 2rem);
-  margin: 8px 0 12px;
+  width: fit-content;
+  font-size: clamp(1.75rem, 3vw, 2.8rem);
+  margin: 0.25rem 0 1rem;
+}
+[data-room-view] {
+  scroll-margin-top: 6rem;
+}
+.room-event {
+  font-size: 0.93rem;
+  color: var(--brass);
+  margin-bottom: 1rem;
+}
+.room-event [data-room-event-label] {
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.room-event [data-event-restrictions] {
+  color: var(--ink);
+}
+.room-event button {
+  margin-top: 0.5rem;
+}
+.room-main:has(.office:not([hidden])) {
+  padding: 0;
+}
+.room-main:not(:has(.office:not([hidden])))
+  .room-event
+  :is(.room-preview, [data-open-outro]) {
+  display: none;
+}
+.scene:has(.office[hidden]) {
+  display: none;
 }
 .scene {
   position: relative;
-  width: 100%;
-  max-width: min(100%, 1240px, 125svh);
-  margin-inline: auto;
-  border: 1px solid #594a37;
-  border-radius: 4px;
-  overflow: clip;
-  background: var(--inset);
+  isolation: isolate;
+  overflow: hidden;
 }
-.scene-art {
-  display: block;
-  width: 100%;
-  height: auto;
+.overview {
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.overview strong {
+  display: none;
 }
 .hotspot {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  white-space: nowrap;
-  gap: 7px;
+  display: inline-flex;
+  min-height: 48px;
+  gap: 1rem;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
   color: var(--ink);
-  background: #101419;
-  box-shadow: 0 4px 9px rgb(0 0 0 / 45%);
-  transition:
-    color var(--feedback),
-    border-color var(--feedback),
-    background-color var(--feedback);
-}
-
-.hotspot::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border: 1px solid currentColor;
-  transform: rotate(45deg);
+  font: 500 1.27rem/1.2 var(--serif);
 }
 .hotspot:hover,
 .hotspot:focus-visible {
-  color: var(--paper-ink);
-  background: var(--brass);
+  color: var(--brass);
 }
-.desk {
-  left: 45%;
-  top: 73%;
+@media (min-width: 768px) {
+  body:has(.office:not([hidden])) .masthead {
+    position: absolute;
+    inset: 0 0 auto;
+    background: transparent;
+  }
+  .room-main:has(.office:not([hidden])) .room-event {
+    position: absolute;
+    z-index: 1;
+    bottom: 5.7svh;
+    right: var(--gap);
+    max-width: 38%;
+    text-align: right;
+    margin: 0;
+    color: #ddd5c6;
+    font-size: clamp(0.83rem, 1.02vw, 1.04rem);
+    font-variant-numeric: tabular-nums;
+  }
+  .room-event .room-preview {
+    font-size: 0.7rem;
+    margin-bottom: 0.38rem;
+    letter-spacing: 0.15em;
+  }
+  .scene:not([data-art-failed]) {
+    height: 100svh;
+    min-height: 30rem;
+  }
+  .scene:not([data-art-failed]) .office {
+    height: 100%;
+  }
+  .scene:not([data-art-failed]) .room-title,
+  .scene:not([data-art-failed]) .overview {
+    position: absolute;
+    z-index: 1;
+    bottom: 5.4svh;
+    left: var(--gap);
+    max-width: 51%;
+    pointer-events: none;
+  }
+  .room-title h1,
+  .scene:not([data-art-failed]) .overview strong {
+    display: block;
+    color: var(--ink);
+    margin: 0;
+    font: 400 clamp(2.45rem, 4vw, 5rem)/1.03 var(--title);
+    letter-spacing: -0.034em;
+  }
+  .room-event .action {
+    margin-bottom: 0.6rem;
+  }
+  .scene:not([data-art-failed]) .hotspot {
+    position: absolute;
+    left: calc(var(--frame-left) + var(--frame-width) * var(--x));
+    top: calc(var(--frame-top) + var(--frame-height) * var(--y));
+    transform: translate(-50%, -50%);
+    width: calc(var(--frame-width) * var(--w));
+    height: calc(var(--frame-height) * var(--h));
+    min-width: 44px;
+    border: none;
+    outline: none;
+    color: var(--ink);
+  }
+  .desk {
+    --x: 0.409;
+    --y: 0.536;
+    --w: 0.206;
+    --h: 0.12;
+  }
+  .phone {
+    --x: 0.64;
+    --y: 0.487;
+    --w: 0.13;
+    --h: 0.134;
+  }
+  .board {
+    --x: 0.717;
+    --y: 0.23;
+    --w: 0.253;
+    --h: 0.31;
+  }
+  .scene:not([data-art-failed]) .hotspot span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+  /* The ink follows each painted object. The larger hit area stays still. */
+  .contours .target {
+    vector-effect: non-scaling-stroke;
+    stroke: #f2d39c;
+    stroke-width: 1.25px;
+    stroke-linejoin: round;
+    fill: #f7ce8b;
+    fill-opacity: 0.075;
+    opacity: 0.16;
+    transition: opacity 180ms ease;
+  }
+  .contours .board {
+    opacity: 0.1;
+  }
+  .scene:has([data-inspected]) .target,
+  .scene[data-destination] .target {
+    opacity: 0;
+  }
+  .scene:has(.desk[data-inspected]) .target.desk,
+  .scene:has(.phone[data-inspected]) .target.phone,
+  .scene:has(.board[data-inspected]) .target.board {
+    opacity: 0.8;
+  }
+  .scene:has(.hotspot:focus-visible) .target {
+    stroke-width: 2.5px;
+  }
+  .scene:not([data-art-failed]) .overview {
+    display: none;
+    color: #ddd5c6;
+    font-size: clamp(0.95rem, 1.17vw, 1.22rem);
+  }
+  .scene:not([data-art-failed]) .overview strong {
+    margin-bottom: 0.35rem;
+    font-style: italic;
+  }
+  .scene:not([data-art-failed]):has([data-inspected]) .room-title h1 {
+    opacity: 0;
+  }
+  .scene:not([data-art-failed]) [data-inspected] + .overview {
+    display: block;
+    animation: arrive 0.18s ease-out;
+  }
+  .scene[data-art-failed] {
+    padding: 7rem var(--gap) 12rem;
+    min-height: 100svh;
+  }
+  .scene[data-art-failed] .room-title h1 {
+    margin-inline: auto;
+  }
 }
-.phone {
-  left: 68%;
-  top: 70%;
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* Keep the close-up behind the panel so Back can reverse the same shot. */
+  .room-main:has(.scene[data-destination])::before {
+    content: none;
+  }
+  .scene:has(.office:not([hidden])) {
+    will-change: opacity;
+    transition: opacity 250ms ease-out;
+  }
+  .scene[data-destination]:has(.office[hidden]) {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.19;
+    transition: opacity 250ms ease-out 160ms;
+  }
+  .scene[data-destination] .dust::before,
+  .scene[data-destination] .dust::after {
+    animation-play-state: paused;
+  }
+  .room-main:has(.scene[data-destination]) .room-event,
+  .scene[data-destination] ~ :is(.room-panel, .case-desk):not([hidden]) {
+    animation: unfold 260ms cubic-bezier(0.23, 1, 0.32, 1) 180ms backwards;
+  }
+  @keyframes unfold {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.975);
+    }
+  }
 }
-.board {
-  left: 77%;
-  top: 35%;
+[data-art-failed] .stage {
+  display: none;
 }
-.room-panel {
-  margin-top: 16px;
-  max-width: 46rem;
-  padding: clamp(16px, 4vw, 32px);
-  border: 1px solid var(--line);
-  border-radius: 4px;
+[data-art-failed] .destinations {
+  display: grid;
+  gap: 12px;
+  padding: 1.5rem;
+  max-width: 32rem;
+  margin: auto;
+  text-align: center;
+}
+[data-art-failed] .hotspot {
   background: var(--panel);
-  animation: reveal var(--transition) ease-out;
+  border: 1px solid var(--line);
 }
-.room-panel p {
-  margin-bottom: 24px;
+.room-panel,
+.case-desk {
+  margin: 3svh auto 0;
+  max-width: 48rem;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  border: 1px solid var(--line);
+  background: var(--inset);
+  animation: arrive var(--transition) ease-out;
+}
+.room-panel > p:not(:empty) {
+  margin-bottom: 1.5rem;
+}
+.room-panel > .action {
+  margin-block: 0.25rem;
 }
 .room-panel.dossier {
   color: var(--paper-ink);
   background: var(--paper);
 }
-.room-panel.dossier h1 {
-  font-family: Georgia, serif;
+@media (min-width: 768px) {
+  .room-panel.dossier {
+    background-image: url("../assets/stationery.webp");
+    background-size: 57rem;
+  }
 }
 .room-panel.dossier .action:focus-visible {
   outline-color: var(--paper-ink);
 }
-@keyframes reveal {
-  from {
-    opacity: 0.7;
-  }
-  to {
-    opacity: 1;
-  }
+.room-panel.kn-public-panel {
+  max-width: 68rem;
+}
+.room-main .case-desk {
+  max-width: none;
+}
+.room-main .kn-standings,
+.room-main .kn-appeals {
+  background: var(--inset);
+  border-color: var(--line);
+  color: var(--ink);
+  font-family: inherit;
+}
+.room-main .kn-state {
+  color: var(--bg);
+  background: var(--brass);
+  font-weight: 600;
+}
+.room-main .kn-standings :is(th, td) {
+  border-color: var(--line);
+  padding-block: 12px;
+}
+.room-main .kn-standings th {
+  color: var(--brass);
+}
+.room-main .kn-standings tbody tr:hover {
+  background: var(--panel);
+}
+.room-panel[data-room-view="mode"] .action {
+  justify-content: flex-start;
+  width: 100%;
 }
 
-[data-art-failed] .scene-art {
-  display: none;
+@media (max-width: 970px) {
+  .topbar {
+    padding-inline: 2vw;
+    gap: 0.4rem;
+  }
+  .topbar nav {
+    gap: 1.8vw;
+  }
+  .topbar .exit {
+    margin-left: 0;
+  }
 }
-[data-art-failed] .destinations {
-  display: grid;
-  gap: 8px;
-  padding: 12px;
-}
-[data-art-failed] .hotspot {
-  position: static;
-  transform: none;
-}
-
-@media (max-width: 47.99rem) {
-  .destinations {
-    display: grid;
-    gap: 8px;
-    padding: 12px;
+@media (max-width: 767px) {
+  .topbar {
+    flex-wrap: wrap;
+  }
+  .topbar nav {
+    order: 1;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+  }
+  .masthead {
+    position: relative;
+  }
+  .topbar nav {
+    column-gap: 0.3rem;
+    justify-content: space-evenly;
     border-top: 1px solid var(--line);
   }
-  .hotspot {
+  .topbar nav a {
+    font-size: 0.95rem;
+    padding-inline: 0.28rem;
+    min-width: 44px;
+  }
+  .room-main {
+    padding: 1rem;
+    min-height: calc(100svh - 96px);
+  }
+  .room-main :is(h1, a, button, input, [tabindex]) {
+    scroll-margin-top: 1rem;
+  }
+  .room-main:has(.office:not([hidden])) .room-event {
+    font-size: 0.83rem;
+    padding: 0.5rem 1rem;
+    text-align: center;
+  }
+  .room-title {
+    padding: 1rem;
     position: static;
-    transform: none;
-    width: 100%;
   }
-}
+  .room-title h1 {
+    margin-bottom: 0;
+  }
 
-@media (prefers-reduced-motion: reduce) {
-  .room-panel {
-    animation: none;
+  .overview {
+    display: none;
+  }
+  .room-main:not(:has(.office:not([hidden])))::before {
+    background: none;
+  }
+  .destinations {
+    display: grid;
+    gap: 0.65rem;
+    padding: 1rem;
   }
   .hotspot {
-    transition: none;
+    justify-content: flex-start;
   }
-}
-.kn-outro [data-outro-scene] {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: 16px;
-  margin-block: 16px;
-  padding: clamp(16px, 4vw, 32px);
-  border: 1px solid #35404a;
-  background: #1b2229;
-}
-
-.kn-outro [data-outro-scene][hidden],
-.kn-outro [data-summary-only] img {
-  display: none;
-}
-
-.kn-outro [data-outro-line] {
-  margin-block-end: 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.kn-outro [data-outro-scene] .actions {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.kn-outro [data-outro-art][hidden] + div,
-.kn-outro [data-summary-only] > div {
-  grid-column: 1 / -1;
-}
-
-.room-event {
-  margin-block: 0 16px;
-}
-
-.room-event [data-room-event-label] {
-  font-weight: 700;
+  .hotspot::after {
+    content: "";
+    height: 7px;
+    width: 7px;
+    transform: rotate(45deg);
+    border: 1px solid var(--rim);
+    margin-left: auto;
+  }
+  .room-panel,
+  .case-desk {
+    margin-top: 1rem;
+    padding: 1rem;
+  }
+  .room-panel h1 {
+    font-size: 1.7rem;
+  }
 }

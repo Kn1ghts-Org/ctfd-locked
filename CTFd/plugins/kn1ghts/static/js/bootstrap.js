@@ -1,5 +1,5 @@
 import { realAdapter } from "./api.js";
-import { showCountdown } from "./countdown.js";
+import { openingDate, showCountdown } from "./countdown.js";
 
 export function eventLabel(event) {
   if (event.state === "upcoming") return "EVENT OPENS IN";
@@ -101,7 +101,11 @@ function publishState(event, stale) {
     room.dataset.eventState = event?.state || "";
     room.hidden = !event && !stale;
     room.querySelector("[data-room-event-label]").textContent =
-      (event ? eventLabel(event) : "Event status unavailable") +
+      (event?.state === "upcoming"
+        ? "Opens " + openingDate(event.start_at)
+        : event
+          ? eventLabel(event)
+          : "Event status unavailable") +
       (event && stale ? " · Update unavailable" : "");
     room.querySelector("[data-event-restrictions]").hidden =
       event?.state !== "ended";
