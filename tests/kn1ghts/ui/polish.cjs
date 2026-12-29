@@ -96,14 +96,17 @@ async function scenario(page, markup) {
   return observed;
 }
 
-async function visibleNavigation(page) {
+async function visibleNavigation(page, missingArt = false) {
   const stage = page.getByRole("heading", {
     name: "Detective room",
     exact: true,
   });
   await stage.waitFor();
   await stage.focus();
-  for (const label of ["Dossier desk", "Spy phone", "Wanted board"]) {
+  const labels = missingArt
+    ? ["Dossier desk", "Spy phone", "Wanted board", "Agency records"]
+    : ["Approach desk", "Wanted board", "Agency records"];
+  for (const label of labels) {
     await page.keyboard.press("Tab");
     assert.equal(await page.locator(":focus").innerText(), label);
     const control = await page.locator(":focus").boundingBox();
@@ -180,16 +183,22 @@ async function main() {
       await visibleNavigation(page);
       const art = page.locator("[data-scene-art]");
       await art.evaluate((image) => image.decode());
+      await page.locator(".stage-room[data-ready]").waitFor({ timeout: 20000 });
+      const hasModel = await page.locator(".office-render").count();
+      if (hasModel) await page.locator(".office-render").waitFor();
       const nav = await page
         .getByRole("navigation", { name: "Detective room" })
         .ariaSnapshot();
       assert.match(nav, /link "Missions"/);
       assert.match(nav, /link "Fair Play"/);
       const roomContrast = await contrast(
-        page.getByRole("link", { name: "Dossier desk" }),
+        page.getByRole("button", { name: "Approach desk" }),
       );
       const roomHash = new URL(page.url()).hash;
       await page.keyboard.press("ArrowLeft");
+      await page.getByRole("heading", { name: "Agency archives" }).waitFor();
+      await page.keyboard.press("ArrowDown");
+      await page.getByRole("link", { name: "Wanted board" }).focus();
       assert.equal(new URL(page.url()).hash, roomHash);
       await page.evaluate(() => scrollTo(0, 0));
       await screenshot(page, "after-room-" + width + ".png");
@@ -201,38 +210,22 @@ async function main() {
         await page.getByRole("heading", { name: "Detective room" }).focus();
         assert.equal(await caption.count(), 0);
         const scene = page.locator("[data-scene]");
-        await page.waitForFunction(() => {
-          const x = (name) =>
-            parseFloat(
-              document.querySelector(".stage-room " + name).style.translate,
-            );
-          return (
-            x(".wall") < 0 &&
-            x(".leather-chair") > x(".writing-desk") &&
-            x(".writing-desk") > innerWidth * 0.018
-          );
-        });
+        await scene.locator(".board").hover();
+        assert.equal(await caption.innerText(), "Wanted board");
+        await scene.locator(".approach").click();
         for (const [name, prop] of [
           ["Dossier desk", "desk"],
           ["Spy phone", "phone"],
-          ["Wanted board", "board"],
         ]) {
           await scene.getByRole("link", { name }).hover();
           assert.equal(await caption.innerText(), name);
-          await page.waitForFunction((prop) => {
-            const outline = document.querySelector(".contours .target." + prop);
-            const paint = document.querySelector(
-              prop === "board"
-                ? ".stage-room .wall"
-                : ".stage-room .writing-desk",
-            );
-            const style = getComputedStyle(outline);
-            return (
-              style.stroke !== "none" &&
-              Number(style.opacity) > 0.5 &&
-              outline.ownerSVGElement.style.translate === paint.style.translate
-            );
-          }, prop);
+
+          const marker = scene.locator(".hotspot." + prop + "[data-inspected]");
+          assert(
+            await marker.evaluate(
+              (el) => getComputedStyle(el, "::after").content !== "none",
+            ),
+          );
         }
         await page.keyboard.press("Tab");
         assert.equal(await caption.innerText(), "Dossier desk");
@@ -240,17 +233,15 @@ async function main() {
         assert.equal(await caption.innerText(), "Spy phone");
         await page.emulateMedia({ reducedMotion: "reduce" });
         await page.mouse.move(width - 8, 100);
-        assert(
-          await scene
-            .locator(".plane")
-            .evaluateAll((nodes) =>
-              nodes.every(
-                (node) => getComputedStyle(node).translate === "none",
-              ),
-            ),
-        );
+        await page.keyboard.press("ArrowDown");
+        await page.keyboard.press("ArrowUp");
+        if (hasModel) await scene.locator("canvas[data-shot=desk]").waitFor();
+        assert.equal(await scene.getAttribute("data-vantage"), "desk");
+        await page.keyboard.press("Escape");
+        assert.equal(await scene.getAttribute("data-vantage"), "office");
       }
 
+      await page.getByRole("button", { name: "Approach desk" }).click();
       await page.getByRole("link", { name: "Dossier desk" }).click();
       await page.getByText("Loading case files…").waitFor();
       assert.equal(
@@ -326,12 +317,10 @@ async function main() {
         viewport: { width, height: 900 },
       });
       await scenario(fallback, markup);
-      const artSource =
-        width < 768 ? "/kn1ghts/static/assets/agency-room.svg" : artwork;
-      await fallback.route("**" + artSource, (route) => route.abort());
+      await fallback.route("**" + artwork, (route) => route.abort());
       await fallback.goto(entry + "#room");
       await fallback.locator("[data-art-failed]").waitFor();
-      await visibleNavigation(fallback);
+      await visibleNavigation(fallback, true);
       await fallback.getByRole("link", { name: "Spy phone" }).click();
       await fallback.getByRole("heading", { name: "Spy phone" }).waitFor();
       await fallback.close();

@@ -1,3 +1,4 @@
+import { fileTab, fileProgress, waveBriefing } from "./mission-waves.js";
 import { caseRequest } from "./case-api.js";
 import { mountChallenge, stageReference } from "./challenge.js";
 
@@ -15,7 +16,15 @@ const shownState = (state) =>
 export function missionProjection(items) {
   if (!Array.isArray(items)) throw new Error("Invalid case index");
   const missions = new Map();
-  for (const { slug, title, teaser, state } of items) {
+  for (const {
+    slug,
+    title,
+    teaser,
+    state,
+    creator,
+    available,
+    solved,
+  } of items) {
     const label = shownState(state);
     if (
       typeof slug !== "string" ||
@@ -25,6 +34,16 @@ export function missionProjection(items) {
       continue;
     missions.set(slug, {
       label,
+      ...(label === "Released" &&
+      typeof creator === "string" &&
+      creator.trim() &&
+      Number.isSafeInteger(available) &&
+      available >= 0 &&
+      Number.isSafeInteger(solved) &&
+      solved >= 0 &&
+      solved <= available
+        ? { creator, available, solved }
+        : {}),
       title:
         label !== "Withdrawn" && typeof title === "string" && title.trim()
           ? title
@@ -122,6 +141,10 @@ function dossierContent(data, openStage) {
     const files = sectionAssets(section, assets);
     if (files.childElementCount) block.append(files);
     content.append(block);
+  }
+  if (data.creator && typeof data.creator === "string") {
+    content.append(waveBriefing(data, openStage));
+    return content;
   }
   const stages = element("section", "", "case-section");
   const list = element("ul", "", "case-stage-list");
@@ -232,6 +255,18 @@ export function mountDossier(root) {
       }
       content.replaceChildren(dossierContent(projected, openStage));
       markCase(dossierState(projected));
+      if (projected.creator && paper.hasAttribute("data-briefing")) {
+        caseState.textContent = "Created by " + projected.creator;
+        const count = folders.querySelector(
+          '[aria-current="page"] .agent-count',
+        );
+        if (count) {
+          const done = projected.stages.filter((s) =>
+            ["solved", "completed"].includes(s.state),
+          ).length;
+          fileProgress(count, done, projected.stages.length);
+        }
+      }
       document.dispatchEvent(new Event("kn1ghts:progress"));
       return projected;
     },
@@ -282,17 +317,25 @@ export function mountDossier(root) {
       const { items } = await caseRequest("missions", options);
       if (active !== request) return;
       const missions = missionProjection(items);
+      root.toggleAttribute(
+        "data-creator-files",
+        [...missions.values()].some((m) => m.creator),
+      );
       let restore;
       for (const [key, mission] of missions) {
         const item = element("li");
         const link = element("a", "", "case-folder");
         link.href = "#missions/" + key;
         if (slug === key) link.setAttribute("aria-current", "page");
-        link.append(
-          element("span", mission.label, "case-stamp"),
-          element("strong", mission.title),
-        );
-        if (mission.teaser) link.append(element("span", mission.teaser));
+        if (mission.creator)
+          fileTab(link, mission, folders.childElementCount + 1);
+        else
+          link.append(
+            element("span", mission.label, "case-stamp"),
+            element("strong", mission.title),
+          );
+        if (!mission.creator && mission.teaser)
+          link.append(element("span", mission.teaser));
         item.append(link);
         folders.append(item);
         if (key === restoreSlug) restore = link;
@@ -342,8 +385,15 @@ export function mountDossier(root) {
             : mission.teaser || "This case file is sealed.",
         );
       }
+      const selected = folders.querySelector('[aria-current="page"]');
+      const creator = mission.creator;
+      paper.toggleAttribute("data-briefing", Boolean(creator));
+      paper.querySelector(".case-classification").textContent = creator
+        ? "File " + selected.dataset.file + "   /   Mission briefing"
+        : "Agency confidential";
       title.textContent = mission.title;
       markCase(label);
+      if (creator) caseState.textContent = "Created by " + creator;
       content.replaceChildren(detail);
       paper.hidden = false;
       if (ref && !requestedStage)

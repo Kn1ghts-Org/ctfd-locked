@@ -118,6 +118,10 @@ async function main() {
           fullPage: true,
         });
       for (const destination of ["Dossier desk", "Spy phone", "Wanted board"]) {
+        if (destination === "Dossier desk")
+          await page.getByRole("button", { name: "Approach desk" }).click();
+        if (destination === "Wanted board")
+          await page.keyboard.press("ArrowDown");
         const hotspot = page.getByRole("link", { name: destination });
         await hotspot.focus();
         await page.keyboard.press("Enter");
@@ -131,7 +135,14 @@ async function main() {
           );
         }
         await page.goBack();
-        await page.getByRole("heading", { name: "Detective room" }).waitFor();
+        await page
+          .getByRole("heading", {
+            name:
+              destination === "Wanted board"
+                ? "Detective room"
+                : "Writing desk",
+          })
+          .waitFor();
         assert(
           await hotspot.evaluate(
             (element) => document.activeElement === element,

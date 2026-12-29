@@ -1,3 +1,4 @@
+import { confirmedDisqualification } from "./wanted.js";
 import { lockedRequest } from "./locked-records.js";
 import { node, publicList } from "./public-list.js";
 
@@ -18,8 +19,7 @@ function poster(item) {
   card.className = "kn-poster";
   const pending = item.appeal_status === "under_appeal";
   const restored = item.status === "overturned";
-  const disqualified =
-    item.status === "upheld" && item.disqualified === true && !pending;
+  const disqualified = confirmedDisqualification(item);
   card.dataset.posterState = restored
     ? "overturned"
     : pending
@@ -221,5 +221,5 @@ export function mountBoard(root) {
   );
   const team = root.querySelector("[data-team-appeals]");
   if (team) mountAppeals(team, () => list.load());
-  list.load();
+  return list;
 }

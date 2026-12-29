@@ -16,10 +16,12 @@ ROUTES = {
     "auth.logout": "/logout",
     "scoreboard.listing": "/scoreboard",
     "challenges.listing": "/challenges",
+    "teams.private": "#room",
+    "kn1ghts.index": "#room",
 }
 
 
-def render():
+def render(*, demo=False):
     env = Environment(
         loader=FileSystemLoader(ROOT / "templates"),
         autoescape=select_autoescape(),
@@ -31,9 +33,19 @@ def render():
         return ROUTES[endpoint]
 
     env.globals.update(
-        url_for=url_for, authed=lambda: False, registration_visible=lambda: True
+        url_for=url_for, authed=lambda: demo, registration_visible=lambda: True
     )
-    return env.get_template("kn1ghts/shell.html").render()
+    template = env.get_template("kn1ghts/shell.html")
+    if not demo:
+        return template.render()
+
+    # Serve fictional cases only in this local harness, outside the Flask plugin.
+    markup = template.render(
+        Session={"nonce": ""}, request={"args": {}, "script_root": ""}
+    )
+    return markup.replace(
+        "</head>", '<link rel="stylesheet" href="/demo.css"></head>'
+    ).replace("</body>", '<script src="/demo.js"></script></body>')
 
 
 def mock_bootstrap():
@@ -67,6 +79,12 @@ class Preview(SimpleHTTPRequestHandler):
         path = self.path.split("?", 1)[0]
         if path in ("/", "/kn1ghts/"):
             self.send_content(render(), "text/html")
+        elif path == "/kn1ghts/demo/":
+            self.send_content(render(demo=True), "text/html")
+        elif path in ("/demo.css", "/demo.js"):
+            fixture = Path(__file__).with_name(path[1:])
+            mime = "text/css" if path.endswith(".css") else "application/javascript"
+            self.send_content(fixture.read_text(encoding="utf-8"), mime)
         elif path == "/api/v1/kn1ghts/bootstrap":
             self.send_content(json.dumps(mock_bootstrap()), "application/json")
         elif path.startswith(STATIC_URL + "/"):
@@ -81,4 +99,7 @@ if __name__ == "__main__":
         print(render())
     else:
         print("Synthetic preview: http://127.0.0.1:8002/kn1ghts/ and #room", flush=True)
+        print(
+            "Creator demo at http://127.0.0.1:8002/kn1ghts/demo/#missions", flush=True
+        )
         ThreadingHTTPServer(("127.0.0.1", 8002), Preview).serve_forever()

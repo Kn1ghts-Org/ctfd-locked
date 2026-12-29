@@ -44,6 +44,8 @@ async function main() {
       const errors = [];
       let breakArt = false;
       let reads = 0;
+      let boardState = "confirmed";
+      let boardReads = 0;
       page.on("pageerror", (error) => errors.push(error.message));
       await page.route(`${origin}/**`, async (route) => {
         const url = new URL(route.request().url());
@@ -58,6 +60,48 @@ async function main() {
               json: { success: false },
             });
           }
+        }
+        if (url.pathname === "/api/v1/kn1ghts/wanted") {
+          boardReads++;
+          if (boardState === "error")
+            return route.fulfill({ status: 503, json: { success: false } });
+          const team = {
+            team: "Example team",
+            status: "upheld",
+            disqualified: true,
+            appeal_status: "none",
+            summary: "Public ruling",
+          };
+          const first = [
+            { ...team, team: "Pending", appeal_status: "under_appeal" },
+            {
+              ...team,
+              team: "Reversed",
+              status: "overturned",
+              appeal_status: "overturned",
+            },
+            { ...team, team: "Points", disqualified: false },
+          ];
+          const more =
+            boardState === "confirmed" && !url.searchParams.has("cursor");
+          return route.fulfill({
+            json: {
+              success: true,
+              data: {
+                items:
+                  more || boardState === "empty"
+                    ? first
+                    : [
+                        team,
+                        { ...team, appeal_status: "upheld" },
+                        ...["Second", "Third", "Fourth", "Fifth", "Sixth"].map(
+                          (name) => ({ ...team, team: name }),
+                        ),
+                      ],
+                next_cursor: more ? "page2" : null,
+              },
+            },
+          });
         }
         if (url.pathname.startsWith(staticPrefix)) {
           const file = url.pathname.slice(staticPrefix.length);
@@ -173,11 +217,105 @@ async function main() {
         });
       }
       const scene = page.locator("[data-scene]");
+      await scene
+        .locator(".stage-room[data-ready]")
+        .waitFor({ timeout: 20000 });
+      const hasModel = await scene.locator(".office-render").count();
+
+      async function expectView(view, count) {
+        await scene.locator('[data-step="forward"]').waitFor();
+        assert.equal(await scene.getAttribute("data-vantage"), view);
+        assert.equal(await scene.locator(".hotspot:visible").count(), count);
+        if (hasModel)
+          await scene.locator('canvas[data-shot="' + view + '"]').waitFor();
+        else await scene.locator(".room-still").evaluate((el) => el.decode());
+        assert.equal(new URL(page.url()).hash, "#room");
+      }
+      await expectView("office", 3);
+      const motion = page.getByRole("button", { name: "Room animations" });
+      if (width >= 768) {
+        await motion.click();
+        assert.equal(await motion.getAttribute("aria-pressed"), "false");
+        await page.reload();
+        await scene
+          .locator(".stage-room[data-ready]")
+          .waitFor({ timeout: 20000 });
+        await expectView("office", 3);
+      }
+      assert.equal(await scene.getAttribute("data-instant"), "");
+      await scene.locator("[data-step=forward]").click();
+      await expectView("desk", 2);
+      assert(await scene.locator(".phone").isVisible());
+      assert(await scene.locator(".desk").isVisible());
+      if (width >= 768) {
+        await motion.click();
+        assert.equal(await motion.getAttribute("aria-pressed"), "true");
+        assert.equal(await scene.getAttribute("data-instant"), null);
+      }
+      await scene.locator("[data-step=left]").click();
+      await expectView("archives", 1);
+      assert(await scene.locator(".records").isVisible());
+      await page.keyboard.press("ArrowDown");
+      await expectView("office", 3);
+      assert.equal(boardReads, 0);
+      await scene.locator("[data-step=right]").click();
+      await expectView("evidence", 1);
+      if (hasModel) {
+        const summary = scene.locator("#wanted-summary");
+        await summary
+          .filter({ hasText: "Example team" })
+          .waitFor({ state: "attached" });
+        assert.equal(
+          await summary.textContent(),
+          "Upheld disqualifications shown here include Example team, Second, Third.",
+        );
+        assert.equal(boardReads, 2);
+        const nextPosters = scene.getByRole("button", { name: "Next posters" });
+        await nextPosters.click();
+        await checkText(scene.locator(".poster-pages span"), /2 \/ 2/);
+        assert.equal(
+          await summary.textContent(),
+          "Upheld disqualifications shown here include Fourth, Fifth, Sixth.",
+        );
+        assert(await nextPosters.isDisabled());
+        await scene.getByRole("button", { name: "Previous posters" }).click();
+        assert(!(await summary.textContent()).includes("Sixth"));
+        for (const [state, expected] of [
+          ["empty", "No published disqualifications"],
+          ["error", "Records unavailable"],
+        ]) {
+          await scene.locator("[data-step=forward]").click();
+          await expectView("office", 3);
+          assert.equal(await summary.textContent(), "");
+          boardState = state;
+          await scene.locator("[data-step=right]").click();
+          await expectView("evidence", 1);
+          await summary
+            .filter({ hasText: expected })
+            .waitFor({ state: "attached" });
+          assert.equal(await summary.textContent(), expected);
+        }
+        boardState = "confirmed";
+      }
+      assert(await scene.locator(".board").isVisible());
+      await scene.locator("[data-step=forward]").click();
+      await expectView("office", 3);
       const desk = page.getByRole("link", { name: "Dossier desk" });
+      const writing = page.getByRole("heading", { name: "Writing desk" });
+      assert.equal(await desk.count(), 0);
+      assert.equal(await scene.locator(".phone:visible").count(), 0);
+      await scene.locator(".approach").click();
+      await expectView("desk", 2);
+      assert.equal(await scene.getAttribute("data-destination"), null);
       await desk.focus();
       await page.keyboard.press("Enter");
       await page.getByRole("heading", { name: "Dossier desk" }).waitFor();
       assert.equal(await scene.getAttribute("data-destination"), null);
+      if (hasModel) await scene.locator('canvas[data-folder="open"]').waitFor();
+      else
+        await scene
+          .locator('.room-still[src$="study-missions.webp"]')
+          .waitFor();
       if (width === 375)
         assert.equal(
           await page
@@ -186,27 +324,51 @@ async function main() {
           "none",
         );
       await page.goBack();
-      await room.waitFor();
+      await writing.waitFor();
+      if (hasModel)
+        await scene.locator('canvas[data-folder="closed"]').waitFor();
       assert(await desk.evaluate((el) => document.activeElement === el));
       for (const [name, route] of [
         ["Dossier desk", "missions"],
         ["Spy phone", "phone"],
         ["Wanted board", "board"],
       ]) {
+        if (route === "board") {
+          await page.keyboard.press("ArrowDown");
+          await expectView("office", 3);
+        }
         await page.getByRole("link", { name }).click();
         await page.getByRole("heading", { name }).waitFor();
         assert.equal(
           await scene.getAttribute("data-destination"),
-          width >= 768 ? route : null,
+          width >= 768 || route === "phone" ? route : null,
         );
-        if (width >= 768) {
-          await page.waitForFunction(() => {
-            const set = document.querySelector(".stage-room .set");
-            return new DOMMatrix(getComputedStyle(set).transform).a > 1.25;
-          });
+        if ((width >= 768 || route === "phone") && hasModel) {
+          await scene.locator(`canvas[data-shot="${route}"]`).waitFor();
+        }
+        if (route === "board") {
+          await page.locator('[data-poster-state="pending"]').waitFor();
+          await page.getByRole("button", { name: "Load more" }).click();
+          await page
+            .locator('[data-poster-state="disqualified"]')
+            .first()
+            .waitFor();
+        }
+        if (route === "phone" && hasModel)
+          await scene.locator("canvas[data-cover=open]").waitFor();
+        if (route === "phone") {
+          const screen = scene.locator(".touchscreen");
+          await screen.waitFor();
+          assert.equal(await screen.locator("[data-app]").count(), 6);
+          await screen.getByRole("button", { name: "Profile" }).click();
+          await screen.getByRole("link", { name: "Sign in" }).waitFor();
+          await screen.getByRole("button", { name: "Back" }).click();
+          await screen.getByRole("button", { name: "Leaderboard" }).waitFor();
         }
         await page.getByRole("link", { name: "Back to room" }).click();
-        await room.waitFor();
+        if (route === "phone" && hasModel)
+          await scene.locator("canvas[data-cover=closed]").waitFor();
+        await (route === "board" ? room : writing).waitFor();
         assert.equal(await scene.getAttribute("data-destination"), null);
       }
       await page.goto(`${entry}#phone`);
