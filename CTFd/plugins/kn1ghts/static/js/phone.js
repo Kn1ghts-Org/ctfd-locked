@@ -153,18 +153,21 @@ if (phone) {
   }
 
   function select(index) {
+    const changed = active !== index;
     active = index;
     tabs.forEach((item, i) => {
       item.setAttribute("aria-selected", String(i === active));
       item.tabIndex = i === active ? 0 : -1;
       panes[i].hidden = i !== active;
     });
-    refresh();
+    phone.dispatchEvent(new Event("phone:selection"));
+    if (changed) refresh();
   }
 
   tabs.forEach((tab, index) => {
+    tab.addEventListener("phone:open", () => select(index));
     tab.addEventListener("click", () => {
-      if (active !== index) select(index);
+      select(index);
       focusTab(index);
     });
     tab.addEventListener("keydown", (event) => {

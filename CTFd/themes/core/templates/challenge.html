@@ -161,6 +161,9 @@
               </p>
             </template>
 
+            {% if kn1ghts_enabled and not is_admin() %}
+              {% include "kn1ghts/native-flag.html" %}
+            {% else %}
             <div class="row submit-row">
               <div class="col-12 col-sm-8">
                 {% block input %}
@@ -190,6 +193,7 @@
               </div>
             </div>
 
+            {% endif %}
             <div class="row notification-row">
               <div class="col-12">
                 <template x-if="response">

@@ -32,10 +32,18 @@ function setAuto(enabled) {
 
 function showLine() {
   const choosing = position === 1;
-  landing.toggleAttribute("data-question", choosing);
   const last = position === script.length - 1 && !choosing;
   const playing = auto.getAttribute("aria-pressed") === "true";
   line.textContent = script[position];
+  if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+    line.animate(
+      [
+        { opacity: 0.6, transform: "translateY(3px)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 120, easing: "ease-out" },
+    );
+  }
   menu.hidden = choosing;
   replies.hidden = !choosing;
   next.hidden = choosing;

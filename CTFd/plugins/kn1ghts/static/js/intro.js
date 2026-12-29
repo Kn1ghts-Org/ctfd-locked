@@ -1,5 +1,4 @@
 import { realAdapter } from "./api.js";
-import { playBadgeEntry } from "./auth.js";
 
 const dialogue = [
   ["You're in. Welcome to KN1GHTS.", "room"],
@@ -195,7 +194,6 @@ export function mountOnboarding(
     status.textContent = "";
     if (!terminal(viewer.intro_state)) {
       if (viewer.intro_state === "not_started") {
-        await playBadgeEntry(find("badge-entry"), viewer);
         applyCheckpoint(await adapter.intro("advance", 0), 0);
       } else {
         applyCheckpoint(viewer, 0);

@@ -363,16 +363,34 @@
       items: ranking.filter((u) => u.name !== "Blackbird"),
       next_cursor: null,
     },
-    standings: { state: "Preview", items: ranking, next_cursor: null },
+    standings: { state: "live", items: ranking, next_cursor: null },
     announcements: { items: [], unread_count: 0, next_cursor: null },
     wanted: {
       items: Array.from({ length: 5 }, (_, i) => ({
         id: i + 1,
-        team: "Sample 0" + (i + 1),
-        status: "upheld",
-        disqualified: true,
-        appeal_status: "none",
-        summary: "Fictional decision for the preview.",
+        team: [
+          "Last Tram",
+          "East Gate",
+          "Carbon Copy",
+          "The Lookouts",
+          "Station Nine",
+        ][i],
+        status: i === 1 ? "overturned" : "upheld",
+        disqualified: i === 0 || i === 4,
+        appeal_status: [
+          "none",
+          "overturned",
+          "under_appeal",
+          "upheld",
+          "upheld",
+        ][i],
+        summary: [
+          "A second account submitted flags for another team.",
+          "A duplicate submission was a scoring error.",
+          "A point deduction is under review.",
+          "Points for the disputed solve were removed.",
+          "The review confirmed that solutions had been shared.",
+        ][i],
       })),
       next_cursor: null,
     },
@@ -429,11 +447,4 @@
   };
 
   docs.querySelector("[data-stage-close]").textContent = "Back to briefing";
-  document.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape" || !location.hash.startsWith("#missions")) return;
-    e.stopImmediatePropagation();
-    if (location.hash.includes("/stage/"))
-      location.hash = location.hash.split("/stage/")[0];
-    else location.hash = location.hash === "#missions" ? "room" : "missions";
-  });
 })();

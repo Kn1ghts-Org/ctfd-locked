@@ -90,9 +90,7 @@ async function main() {
         1000;
       assert(Math.abs(secondsLeft - fromServer) <= 2);
       assert.equal(
-        await page
-          .getByRole("link", { name: "Join recruitment" })
-          .getAttribute("href"),
+        await page.getByRole("link", { name: "Register" }).getAttribute("href"),
         "/register",
       );
       assert.equal(
@@ -110,8 +108,8 @@ async function main() {
           fullPage: true,
         });
 
-      await page.getByRole("link", { name: "Preview detective room" }).click();
-      await visibleText(page.locator(".room-preview"), /ROOM PREVIEW/);
+      await page.getByRole("link", { name: "Explore the office" }).click();
+      await page.getByRole("button", { name: "Approach desk" }).waitFor();
       if (screenshots)
         await page.screenshot({
           path: path.join(screenshots, `room-${width}.png`),
@@ -160,7 +158,7 @@ async function main() {
       assert((await recovered).ok());
       await page.getByRole("timer").waitFor();
 
-      await page.getByRole("link", { name: "Join recruitment" }).click();
+      await page.getByRole("link", { name: "Register" }).click();
       assert.equal(new URL(page.url()).pathname, "/register");
       await page.goto(entry);
       await page.getByRole("link", { name: "Sign in" }).click();

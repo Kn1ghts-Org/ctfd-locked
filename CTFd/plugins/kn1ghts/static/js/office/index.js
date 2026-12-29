@@ -16,15 +16,38 @@ export async function mount(stage) {
     if (!response.ok) throw new Error("Missing room mesh");
     return response.arrayBuffer();
   }
-  const [atlas, cover, device, frameMesh] = await Promise.all([
+  const [
+    atlas,
+    cover,
+    device,
+    frameMesh,
+    lamp,
+    inkstand,
+    lampMap,
+    quillMap,
+    stationery,
+    print,
+  ] = await Promise.all([
     loader.loadAsync(new URL("../../assets/wanted.webp", import.meta.url).href),
     loader.loadAsync(
       new URL("../../assets/dossier.webp", import.meta.url).href,
     ),
     geometry(new URL("../../assets/communicator.bin", import.meta.url)),
     geometry(new URL("../../assets/wanted.bin", import.meta.url)),
+    geometry(new URL("../../assets/banker.bin", import.meta.url)),
+    geometry(new URL("../../assets/quill.bin", import.meta.url)),
+    loader.loadAsync(new URL("../../assets/banker.webp", import.meta.url).href),
+    loader.loadAsync(new URL("../../assets/quill.webp", import.meta.url).href),
+    loader.loadAsync(
+      new URL("../../assets/stationery.webp", import.meta.url).href,
+    ),
+    loader
+      .loadAsync(new URL("../../assets/riverside.webp", import.meta.url).href)
+      .catch(() => null),
+    document.fonts.load('800 32px "Big Shoulders"').catch(() => {}),
+    document.fonts.load('24px "Special Elite"').catch(() => {}),
   ]);
-  for (const texture of [atlas, cover]) {
+  for (const texture of [atlas, cover, lampMap, quillMap, stationery]) {
     texture.colorSpace = T.SRGBColorSpace;
     texture.anisotropy = 4;
   }
@@ -38,21 +61,27 @@ export async function mount(stage) {
   world.fog = new T.Fog(0x070d11, 14, 29);
   const camera = new T.PerspectiveCamera(36, 1, 0.08, 60);
   const root = group(world);
-  const walls = room(root);
-  const board = evidence(root, world, atlas, frameMesh);
+  room(root);
+  const board = evidence(
+    root,
+    world,
+    atlas,
+    frameMesh,
+    print?.image,
+    stationery.image,
+  );
   const table = group(root, 0, 0.35, 0);
   table.scale.set(0.8, 1, 0.89);
   desk(table);
 
-  const { dock, hinge, screen } = communicator(table, device);
-  const { desk: blotter, folder, open, exposure } = props(table, world, cover);
-  const targets = {
-    ...walls,
-    board: board.model,
-    desk: blotter,
-    phone: dock,
-    approach: table,
-  };
+  const { hinge, screen } = communicator(table, device);
+  const { folder, open, exposure } = props(table, world, cover, print?.image, {
+    lamp,
+    inkstand,
+    lampMap,
+    quillMap,
+    stationery,
+  });
   const sky = new T.HemisphereLight(0x9cb6cc, 0x8b8c99, 0.25);
   const sun = new T.DirectionalLight(0x92bcdd, 0.33);
   sun.position.set(-5.8, 5.4, 2.8);
@@ -69,9 +98,9 @@ export async function mount(stage) {
   sun.shadow.mapSize.set(1536, 1536);
   sun.shadow.normalBias = 0.018;
   sun.shadow.bias = -0.00025;
-  const fill = new T.PointLight(0xffdbad, 1, 5);
+  const fill = new T.PointLight(0xffdbad, 2.3, 5);
   fill.position.set(2.64, 4.2, -1.8);
-  const hall = new T.PointLight(0x9cbcc3, 1.2, 5);
+  const hall = new T.PointLight(0x9cbcc3, 2.6, 5);
   hall.position.set(-4.41, 2.95, -1.96);
   const bounce = new T.PointLight(0xffb976, 2.8, 5);
   bounce.position.set(-0.68, 1.62, 3.31);
@@ -80,7 +109,7 @@ export async function mount(stage) {
   world.add(hall, bounce, keyLight);
   world.add(sky, sun, sun.target, fill);
 
-  // Project each model's corners into the same viewport as the semantic links.
+  // Align the HTML controls with the glass on the handset.
   root.updateMatrixWorld();
   const touch = frame.querySelector(".touchscreen");
   const glass = Array.from({ length: 4 }, (_, index) =>
@@ -104,19 +133,6 @@ export async function mount(stage) {
         "matrix(1," + (b.y - a.y) / w + "," + (c.x - a.x) / h + ",1,0,0)",
     });
   }
-  const links = Object.entries(targets).map(([key, model]) => {
-    const bounds = new T.Box3();
-    model.traverse((part) => {
-      if (part.isMesh && !part.material.transparent)
-        bounds.expandByObject(part);
-    });
-    const { min, max } = bounds;
-    const corners = [];
-    for (const x of [min.x, max.x])
-      for (const y of [min.y, max.y])
-        for (const z of [min.z, max.z]) corners.push(v(x, y, z));
-    return { key, link: frame.querySelector(".hotspot." + key), corners };
-  });
   const pivot = group(world);
   pivot.matrixAutoUpdate = false;
   pivot.matrix.copy(hinge.parent.matrixWorld);
@@ -130,11 +146,11 @@ export async function mount(stage) {
 
   // Fixed, composed shots. Position, point of interest, vertical field of view.
   const shots = {
-    office: [v(0, 3.46, 13.85), v(0, 1.8, 0), 38],
+    office: [v(0, 3.46, 13.85), v(0, 2.02, 0), 32],
     desk: [v(0.04, 4.1, 4.93), v(0, 1.92, 0.12), 37],
     archives: [v(-3.53, 2.04, 1.97), v(-4.4, 1.83, -3.28), 48],
     evidence: [v(2.52, 3.92, 1.36), v(2.73, 3.88, -3.7), 43],
-    missions: [v(-0.16, 5.05, 0.32), v(-0.16, 1.71, 0.14), 36],
+    missions: [v(-0.16, 4.86, 0.32), v(-0.16, 1.71, 0.14), 36],
     compact: [v(1.41, 2.33, 2.52), v(1.44, 2.02, 0.23), 26],
     phone: [v(1.41, 2.33, 2.52), v(1.72, 2.07, 0.26), 37],
   };
@@ -151,39 +167,6 @@ export async function mount(stage) {
     initialSpread = 0;
   let openness = 0,
     initialOpen = 0;
-  const point = v(0, 0, 0);
-  function project() {
-    if (width < 768) return;
-    for (const { key, corners, link } of links) {
-      let left = 1,
-        top = 1,
-        right = 0,
-        bottom = 0;
-      for (const corner of corners) {
-        point.copy(corner).project(camera);
-        const x = (point.x + 1) / 2,
-          y = (1 - point.y) / 2;
-        left = Math.min(left, x);
-        right = Math.max(right, x);
-        top = Math.min(top, y);
-        bottom = Math.max(bottom, y);
-      }
-      const pad = key === "board" ? 0.021 : key === "approach" ? 0 : 0.008;
-      left = T.MathUtils.clamp(left + pad, 0, 0.92);
-      right = T.MathUtils.clamp(right - pad, 0.08, 1);
-      top = T.MathUtils.clamp(top + pad, 0.1, 0.82);
-      bottom = T.MathUtils.clamp(bottom - pad, 0.18, 0.95);
-      for (const [prop, value] of Object.entries({
-        x: (left + right) / 2,
-        y: (top + bottom) / 2,
-        w: right - left,
-        h: bottom - top,
-      })) {
-        link.style.setProperty("--" + prop, (100 * value).toFixed(3) + "%");
-      }
-    }
-  }
-
   function draw(now) {
     raf = 0;
     if (!width || !height || gl.isContextLost()) return;
@@ -211,22 +194,23 @@ export async function mount(stage) {
     const instant =
       !start || reduce.matches || frame.hasAttribute("data-instant");
     // Finish the camera before the hinge settles. Navigation never waits for either.
-    const t = instant ? 1 : Math.min(1, (now - elapsed) / 75);
+    const turning = shot === "missions" || initialSpread > 0;
+    const t = instant
+      ? 1
+      : Math.min(1, (now - elapsed) / (turning ? 260 : 182));
     const goal = shot === "phone" ? 1 : 0;
     const lidTime =
       instant || initialOpen === goal
         ? 1
-        : Math.min(1, (now - elapsed) / (goal ? 250 : 155));
+        : Math.min(1, (now - elapsed) / (goal ? 210 : 145));
     const fileGoal = shot === "missions" ? 1 : 0;
     const fileTime =
       instant || initialSpread === fileGoal
         ? 1
-        : Math.min(1, (now - elapsed) / (fileGoal ? 295 : 155));
-    spread =
-      initialSpread +
-      (fileGoal - initialSpread) * fileTime * fileTime * (3 - 2 * fileTime);
+        : Math.min(1, (now - elapsed) / (fileGoal ? 385 : 290));
+    spread = initialSpread + (fileGoal - initialSpread) * fileTime;
     open(spread, width < 768 || height < 580);
-    exposure(shot === "missions");
+    exposure(spread);
     if (fileTime === 1) canvas.dataset.folder = fileGoal ? "open" : "closed";
     else canvas.dataset.folder = "moving";
     const progress = lidTime * lidTime * (3 - 2 * lidTime);
@@ -240,6 +224,8 @@ export async function mount(stage) {
       aim.lerpVectors(start[1], look, blend);
       fov = start[2] + (angle - start[2]) * blend;
     }
+    // Follow an arc over the desk rather than flying straight through the cover.
+    if (turning && start) eye.y += Math.sin(Math.PI * blend) * 0.55;
     if (!start) {
       eye.copy(position);
       aim.copy(look);
@@ -247,19 +233,6 @@ export async function mount(stage) {
     }
     camera.position.copy(eye);
     camera.lookAt(aim);
-    // A single damped roll and brief warm exposure lift during travel.
-    const pulse = t === 1 ? 0 : Math.sin(Math.PI * t);
-    camera.rotateZ(0.0032 * pulse * Math.sin(2 * Math.PI * t));
-    canvas.style.filter = pulse
-      ? "brightness(" +
-        (1 + 0.085 * pulse) +
-        ") saturate(" +
-        (1 + 0.07 * pulse) +
-        ") blur(" +
-        0.65 * pulse +
-        "px)"
-      : "";
-
     const aspectScale = Math.max(
       1,
       (closePhone ? 0.64 : shot === "phone" ? 1.11 : 1.48) / camera.aspect,
@@ -267,15 +240,13 @@ export async function mount(stage) {
     camera.fov = T.MathUtils.radToDeg(
       2 * Math.atan(Math.tan(T.MathUtils.degToRad(fov * 0.5)) * aspectScale),
     );
-    // Read from below the shade so it cannot obscure the open folder.
-    camera.near = shot === "missions" ? 2.77 : 0.08;
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     fill.intensity = 1.15 + 6.6 * Math.max(0, Math.min(1, aim.x / 2.7));
     hall.intensity = 1.4 + 4 * Math.max(0, Math.min(1, -aim.x / 4.4));
     keyLight.intensity = 1.2 + openness * 3.6;
     if (goal && lidTime === 1) alignScreen();
-    if (fileGoal && fileTime === 1) {
+    if (fileGoal && t === 1) {
       const corner = (x, z) =>
         folder.localToWorld(v(x, 0.045, z)).project(camera);
       const a = corner(-0.744, -0.725),
@@ -286,9 +257,15 @@ export async function mount(stage) {
       style.setProperty("--file-width", ((b.x - a.x) * width) / 2 + "px");
       style.setProperty("--file-height", ((a.y - b.y) * height) / 2 + "px");
     }
+    if (turning) {
+      // Reveal the type when the fold clears the right page.
+      frame.parentElement.style.setProperty(
+        "--paper-ink-opacity",
+        String(T.MathUtils.smoothstep(spread, 0.66, 0.81)),
+      );
+    }
     renderer.render(world, camera);
     if (!frame.hasAttribute("data-model")) frame.setAttribute("data-model", "");
-    if (!route) project();
     if (t < 1 || lidTime < 1 || fileTime < 1) request();
     else {
       start = undefined;

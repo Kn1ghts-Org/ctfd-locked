@@ -22,12 +22,16 @@ export function publicList(
   controls.className = "kn-list-actions";
   const refresh = action("Refresh");
   const more = action("Load more");
-  const status = node("p");
+  const notice = root.querySelector(".kn-notice");
+  const status = notice?.querySelector("[role=status]") ?? node("p");
   status.setAttribute("role", "status");
   status.tabIndex = -1;
   const results = node("div");
   controls.append(refresh, more);
-  root.append(controls, status, results);
+  if (notice) {
+    notice.append(controls);
+    root.append(results);
+  } else root.append(controls, status, results);
   more.hidden = true;
   let next = null;
   let first;

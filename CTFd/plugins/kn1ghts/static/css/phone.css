@@ -2,8 +2,8 @@
   width: min(100%, 52rem);
   margin-inline: auto;
   padding: clamp(12px, 3vw, 24px);
-  background: var(--inset);
-  border: 1px solid var(--line);
+  background: none;
+  border: none;
 }
 
 .phone-header {
@@ -16,8 +16,8 @@
 }
 
 .phone-display {
-  background: var(--inset);
-  border: 1px solid var(--line);
+  background: #091619ad;
+  border-block: 1px solid #568781;
 }
 
 .phone-tabs {
@@ -41,9 +41,9 @@
 }
 
 .phone-tabs button[aria-selected="true"] {
-  background: var(--panel);
-  border-bottom-color: var(--brass);
-  color: var(--brass);
+  background: #153031;
+  border-bottom-color: #8ee5d7;
+  color: #8ee5d7;
 }
 
 .phone-tabs button:focus-visible {
@@ -80,8 +80,7 @@
 
 .phone-member,
 .phone-directory li {
-  background: var(--panel);
-  border: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 
   padding: 12px;
 }
@@ -94,7 +93,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: var(--brass);
+  color: #98e3de;
 }
 
 .phone-directory {
@@ -142,8 +141,7 @@ body:has([data-phone][data-native]:not([hidden])) [data-room-nav] {
   display: grid;
   gap: 8px;
   padding: 12px;
-  background: var(--panel);
-  border: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   border-inline-start: 3px solid var(--line);
 }
 

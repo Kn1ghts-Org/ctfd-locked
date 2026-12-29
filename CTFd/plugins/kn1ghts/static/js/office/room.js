@@ -25,42 +25,93 @@ import {
 
 function clock(parent) {
   const g = group(parent, -2.0, 4.11, -3.93);
-  g.scale.setScalar(0.75);
+  g.scale.setScalar(0.86);
   cyl(g, ink, 0, 0, 0, 0.65, 0.65, 0.18, 48).rotation.x = pi / 2;
-  ring(g, brass, 0, 0, 0.112, 0.59, 0.038);
-  const map = paint(512, 512, (c, w, h) => {
-    c.translate(w / 2, h / 2);
-    c.fillStyle = "#c9aa83";
+  ring(g, bronze, 0, 0, 0.085, 0.618, 0.048);
+  ring(g, brass, 0, 0, 0.124, 0.57, 0.016);
+  const dial = paint(512, 512, (c) => {
+    c.translate(256, 256);
+    const face = c.createRadialGradient(-70, -94, 2, 0, 0, 259);
+    face.addColorStop(0, "#ffefcb");
+    face.addColorStop(0.86, "#d8be89");
+    face.addColorStop(1, "#907045");
+    c.fillStyle = face;
     c.beginPath();
     c.arc(0, 0, 255, 0, 2 * pi);
     c.fill();
-    c.fillStyle = "#20140b";
-    c.font = "900 43px Georgia";
+    c.fillStyle = "#1c1a17";
+    c.strokeStyle = "#765835";
+    c.lineWidth = 3;
+    for (const r of [153, 246]) {
+      c.beginPath();
+      c.arc(0, 0, r, 0, 2 * pi);
+      c.stroke();
+    }
     c.textAlign = "center";
     c.textBaseline = "middle";
-    for (let i = 1; i <= 12; i++)
-      c.fillText(
-        i,
-        194 * Math.sin((i * pi) / 6),
-        -194 * Math.cos((i * pi) / 6),
-      );
+    c.font = '800 57px "Big Shoulders",sans-serif';
+    for (let i = 1; i <= 12; i++) {
+      const theta = (i * pi) / 6;
+      c.fillText(i, 189 * Math.sin(theta), -189 * Math.cos(theta));
+    }
     for (let i = 0; i < 60; i++) {
-      c.fillRect(-2, 224, 4, i % 5 ? 8 : 21);
+      c.fillRect(i % 5 ? -2 : -5, 219, i % 5 ? 4 : 10, i % 5 ? 9 : 20);
       c.rotate(pi / 30);
     }
+    c.fillStyle = "#713328";
+    c.font = "bold 16px Georgia";
+    c.fillText("CALCUTTA", 0, 98);
+    // Blued steel hands, with a long red seconds hand.
+    for (const [angle, length] of [
+      [-1.02, 136],
+      [1.04, 199],
+    ]) {
+      c.save();
+      c.rotate(angle);
+      c.fillStyle = "#141c1c";
+      c.beginPath();
+      c.moveTo(-7, 30);
+      c.lineTo(-14, -length * 0.7);
+      c.lineTo(0, -length);
+      c.lineTo(14, -length * 0.7);
+      c.lineTo(7, 30);
+      c.fill();
+      c.restore();
+    }
+    c.rotate(2.95);
+    c.fillStyle = "#9e2218";
+    c.fillRect(-3, -224, 6, 270);
   });
   picture(
     g,
-    lit(0xffffff, { map, transparent: true, alphaTest: 0.5 }),
+    flat(0xe4d7be, { map: dial, alphaTest: 0.5 }),
     0,
     0,
-    0.12,
-    1.135,
-    1.135,
+    0.125,
+    1.116,
+    1.116,
   );
-  rod(g, ink, v(0, 0, 0.15), v(-0.16, 0.26, 0.15), 0.025);
-  rod(g, ink, v(0, 0, 0.155), v(0.1, 0.38, 0.155), 0.013);
-  ball(g, bronze, 0, 0, 0.175, 0.052);
+  ball(g, brass, 0, 0, 0.15, 0.047);
+}
+
+// Each pull has a dark recess, a rolled brass lip and two screw heads.
+function drawerPull(parent, x, y, z, width) {
+  const pull = group(parent, x, y, z);
+  pull.scale.x = width;
+  box(pull, ink, 0, 0, 0, 1, 0.119, 0.016, false);
+  box(pull, bronze, 0, 0.006, 0.009, 0.97, 0.095, 0.021, false);
+  box(pull, ink, 0, -0.006, 0.026, 0.71, 0.074, 0.017, false);
+  rod(pull, brass, v(-0.36, 0.012, 0.074), v(0.36, 0.012, 0.074), 0.024);
+  for (const s of [-1, 1]) {
+    rod(
+      pull,
+      brass,
+      v(s * 0.35, 0.012, 0.071),
+      v(s * 0.39, 0.005, 0.022),
+      0.022,
+    );
+    ball(pull, brass, s * 0.427, 0.006, 0.024, 0.016);
+  }
 }
 
 export function desk(p) {
@@ -77,11 +128,19 @@ export function desk(p) {
   box(p, walnut, 0, 0.739, 0, 5.43, 0.34, 2.64);
   for (let i = -1; i <= 1; i++) {
     const x = 1.756 * i;
-    box(p, dark, x, 0.733, 1.331, 1.723, 0.273, 0.053);
-    box(p, bronze, x, 0.743, 1.37, 0.405, 0.119, 0.024);
-    rod(p, brass, v(x - 0.139, 0.743, 1.43), v(x + 0.139, 0.743, 1.43), 0.025);
-    for (const side of [-1, 1])
-      box(p, brass, x + side * 0.14, 0.743, 1.39, 0.045, 0.044, 0.08);
+    box(p, ink, x, 0.701, 1.331, 1.722, 0.288, 0.046);
+    box(p, dark, x, 0.704, 1.358, 1.663, 0.246, 0.027);
+    box(p, walnut, x, 0.704, 1.379, 1.47, 0.181, 0.019, false);
+    for (const s of [-1, 1]) {
+      box(p, bronze, x, 0.704 + s * 0.091, 1.393, 1.476, 0.005, 0.006, false);
+      box(p, bronze, x + s * 0.736, 0.704, 1.393, 0.006, 0.18, 0.006, false);
+    }
+    if (i === 0) {
+      ring(p, brass, x, 0.716, 1.409, 0.047, 0.011);
+      ball(p, ink, x, 0.718, 1.409, 0.025);
+      box(p, ink, x, 0.689, 1.414, 0.021, 0.055, 0.015, false);
+      for (const s of [-1, 1]) drawerPull(p, x + s * 0.46, 0.7, 1.4, 0.38);
+    } else drawerPull(p, x, 0.7, 1.4, 0.48);
   }
   box(p, dark, 0, 0.864, 0, 5.59, 0.092, 2.73);
   box(p, bronze, 0, 0.926, 0, 5.7, 0.038, 2.8);
@@ -127,92 +186,99 @@ function archives(parent) {
   box(door, bronze, 0, 3.77, 0.14, 2.53, 0.09, 0.26);
   box(door, ink, 0, 2.42, 0.17, 1.59, 1.84, 0.06);
   const glass = paint(512, 600, (c, w, h) => {
-    const light = c.createRadialGradient(286, 230, 0, 298, 270, 404);
-    light.addColorStop(0, "#799388");
-    light.addColorStop(1, "#233138");
+    const light = c.createRadialGradient(206, 232, 12, 255, 250, 396);
+    light.addColorStop(0, "#c8d3b3");
+    light.addColorStop(0.65, "#7eada2");
+    light.addColorStop(1, "#214649");
     c.fillStyle = light;
     c.fillRect(0, 0, w, h);
-    c.fillStyle = "#12202698";
-    for (let i = -3; i < 10; i++) {
-      c.beginPath();
-      c.moveTo(0, i * 82);
-      c.lineTo(w, 156 + i * 82);
-      c.lineTo(w, 184 + i * 82);
-      c.lineTo(0, 28 + i * 82);
-      c.fill();
-    }
-    for (let x = 0; x < w; x += 9) {
-      c.fillStyle = "#e4ebd929";
+    // Fluted glass with a clear oval for the painted lettering.
+    for (let x = 0; x < w; x += 11) {
+      c.fillStyle = "#f9f5ce3a";
       c.fillRect(x, 0, 3, h);
-      c.fillStyle = "#111f2755";
-      c.fillRect(x + 5, 0, 3, h);
+      c.fillStyle = "#15282350";
+      c.fillRect(x + 6, 0, 3, h);
     }
-    c.fillStyle = "#131719";
+    c.fillStyle = light;
+    c.strokeStyle = "#143433";
+    for (const [rx, ry] of [
+      [234, 136],
+      [225, 126],
+    ]) {
+      c.lineWidth = rx === 234 ? 6 : 2;
+      c.beginPath();
+      c.ellipse(256, 261, rx, ry, 0, 0, 2 * pi);
+      c.fill();
+      c.stroke();
+    }
+    c.fillStyle = "#152928";
     c.textAlign = "center";
-    c.font = "bold 64px Georgia";
-    c.fillText("ARCHIVES", 256, 308, 426);
-    c.fillRect(52, 327, 408, 4);
-    c.fillRect(52, 242, 408, 4);
-    c.font = "bold 34px Georgia";
-    c.fillText("◆", 256, 221);
-    c.font = "bold 20px Georgia";
-    c.fillText("S T A F F   O N L Y", 256, 375);
+    c.font = '800 105px "Big Shoulders",sans-serif';
+    c.fillText("ARCHIVES", 256, 301, 371);
+    c.font = "bold 27px Georgia";
+    c.fillText("No.  7", 256, 199);
+    c.fillRect(210, 329, 92, 3);
+    c.lineWidth = 6;
+    c.strokeRect(15, 15, w - 30, h - 30);
     for (let i = 0; i < 32000; i++) {
       c.fillStyle = random() < 0.5 ? "#080e1466" : "#bbcfb52e";
       c.fillRect(random() * w, random() * h, random() * 3, 2);
     }
   });
-  picture(door, flat(0x9cadab, { map: glass }), 0, 2.42, 0.202, 1.49, 1.74);
+  picture(door, flat(0xb6b8a0, { map: glass }), 0, 2.42, 0.202, 1.49, 1.74);
+  for (const s of [-1, 1]) {
+    box(door, bronze, 0.794 * s, 2.42, 0.205, 0.036, 1.884, 0.028, false);
+    box(door, bronze, 0, 2.42 + s * 0.924, 0.205, 1.62, 0.036, 0.028, false);
+    box(door, walnut, 0, 2.42 + s * 0.956, 0.192, 1.7, 0.05, 0.081);
+    for (const z of [-1, 1])
+      box(
+        door,
+        tarnish,
+        s * 0.39,
+        0.76 + z * 0.504,
+        0.202,
+        0.6,
+        0.016,
+        0.015,
+        false,
+      );
+  }
   box(door, bronze, 0.82, 1.41, 0.19, 0.15, 0.44, 0.065);
   ball(door, brass, 0.82, 1.47, 0.29, 0.099);
   ball(door, ink, 0.82, 1.3, 0.226, 0.023);
   box(door, flat(0x4d5a51), 0, 0.024, 0.16, 1.87, 0.038, 0.05);
 
   const files = group(bay, -3.38, 0, -3.37);
-  const slate = grain("#465054");
+  const slate = grain("#48605b");
   box(files, slate, 0, 1.23, 0, 1.27, 2.46, 1.14);
   box(files, enamel, 0, 2.47, 0, 1.33, 0.076, 1.19);
   for (let i = 0; i < 4; i++) {
     const drawer = group(files, 0, 0.36 + i * 0.586, i === 2 ? 0.16 : 0);
     box(drawer, ink, 0, 0, 0.29, 1.18, 0.555, 0.64);
     box(drawer, slate, 0, 0, 0.62, 1.14, 0.52, 0.066);
-    box(drawer, tarnish, 0, 0.086, 0.676, 0.5, 0.157, 0.036);
+    box(drawer, tarnish, 0, 0.086, 0.676, 0.596, 0.172, 0.036);
+    for (const s of [-1, 1]) {
+      box(drawer, enamel, 0, s * 0.227, 0.656, 1.06, 0.018, 0.019, false);
+      ball(drawer, brass, 0.263 * s, 0.086, 0.697, 0.013);
+    }
     const label = paint(384, 96, (c, w, h) => {
       c.fillStyle = "#d6bc8d";
       c.fillRect(0, 0, w, h);
       c.fillStyle = "#281b15";
       c.textAlign = "center";
-      c.font = "bold 50px Georgia";
-      c.fillText(
-        [
-          "IV   •   31 – 40",
-          "III   •   21 – 30",
-          "II   •   11 – 20",
-          "I   •   01 – 10",
-        ][i],
-        192,
-        65,
-        358,
-      );
+      c.font = '55px "Special Elite",monospace';
+      c.fillText(["S – Z", "M – R", "G – L", "A – F"][i], 192, 72, 350);
     });
     picture(
       drawer,
-      lit(0xffffff, { map: label }),
+      flat(0xc8bca5, { map: label }),
       0,
       0.086,
       0.696,
       0.456,
       0.12,
     );
-    for (const side of [-1, 1])
-      box(drawer, bronze, side * 0.138, -0.117, 0.688, 0.04, 0.052, 0.09);
-    rod(
-      drawer,
-      tarnish,
-      v(-0.144, -0.117, 0.735),
-      v(0.144, -0.117, 0.735),
-      0.025,
-    );
+    drawerPull(drawer, 0, -0.109, 0.665, 0.468);
   }
   for (let i = 0; i < 7; i++) {
     box(
@@ -227,6 +293,19 @@ function archives(parent) {
     ).rotation.y = 0.3 * random() - 0.15;
   }
   box(files, dark, -0.05, 2.79, 0.03, 1, 0.063, 0.78).rotation.y = 0.12;
+  for (const s of [-1, 1]) {
+    box(files, bronze, s * 0.56, 1.24, 0.587, 0.022, 2.35, 0.033, false);
+    box(files, walnut, s * 0.54, 2.735, 0, 0.045, 0.45, 0.86);
+  }
+  box(files, walnut, 0, 2.532, 0, 1.16, 0.051, 0.92);
+  box(files, walnut, 0, 2.601, 0.467, 1.126, 0.146, 0.052);
+  const ledger = group(files, -0.04, 2.876, 0.06);
+  ledger.rotation.y = -0.12;
+  box(ledger, 0x633025, 0, 0, 0, 0.85, 0.12, 0.56);
+  for (const s of [-1, 1]) {
+    box(ledger, brass, 0.31 * s, 0, 0.281, 0.019, 0.115, 0.006, false);
+    box(ledger, walnut, 0, s * 0.063, 0, 0.89, 0.021, 0.6);
+  }
   shadow(parent, -3.28, 0.009, -3, 3.06, 2.52);
   return bay;
 }
@@ -359,5 +438,5 @@ export function room(parent) {
   }
   clock(parent);
   hatStand(parent);
-  return { records: archives(parent) };
+  archives(parent);
 }

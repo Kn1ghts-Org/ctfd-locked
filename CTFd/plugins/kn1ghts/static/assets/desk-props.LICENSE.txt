@@ -1,0 +1,13 @@
+Banker's Desk Lamp
+Source: https://grab3d.com/models/furniture/bankers-desk-lamp/
+Files: banker.bin, banker.webp
+
+Quill Pen and Inkwell
+Source: https://mint.gg/free-3d-models/quill-pen-and-inkwell
+Files: quill.bin, quill.webp
+
+Both models are released under CC0 1.0 Universal.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The office uses repacked, quantized geometry and WebP textures from the
+original GLBs with custom materials and lighting.

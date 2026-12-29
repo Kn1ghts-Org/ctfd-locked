@@ -119,10 +119,11 @@ function sectionAssets(section, assets) {
   return files;
 }
 
-function dossierContent(data, openStage) {
+function dossierContent(data, openStage, stagesByRef) {
   if (!Array.isArray(data.sections) || !Array.isArray(data.stages)) {
     throw new Error("Invalid dossier");
   }
+  stagesByRef.clear();
   const content = document.createDocumentFragment();
   const assets = new Map(
     (Array.isArray(data.assets) ? data.assets : []).map((asset) => [
@@ -143,7 +144,7 @@ function dossierContent(data, openStage) {
     content.append(block);
   }
   if (data.creator && typeof data.creator === "string") {
-    content.append(waveBriefing(data, openStage));
+    content.append(waveBriefing(data, openStage, stagesByRef));
     return content;
   }
   const stages = element("section", "", "case-section");
@@ -169,6 +170,7 @@ function dossierContent(data, openStage) {
       if (ref) {
         const trigger = element("button", label, "case-stage-button");
         trigger.type = "button";
+        stagesByRef.set(ref, stage);
         trigger.dataset.stageRef = ref;
         trigger.addEventListener("click", () => void openStage(stage));
         item.append(trigger);
@@ -224,6 +226,15 @@ export function mountDossier(root) {
   let active;
   let activeSlug = null;
   let activeRef;
+  const stagesByRef = new Map();
+
+  function markStage() {
+    for (const button of content.querySelectorAll("[data-stage-ref]")) {
+      if (button.dataset.stageRef === activeRef)
+        button.setAttribute("aria-current", "step");
+      else button.removeAttribute("aria-current");
+    }
+  }
 
   function markCase(label) {
     caseState.textContent = label;
@@ -234,26 +245,31 @@ export function mountDossier(root) {
     const ref = stageReference(stage);
     if (!activeSlug || !ref) return;
     const hash = "#missions/" + activeSlug + "/stage/" + ref;
-    if (location.hash === hash) void challenge.show(stage);
+    if (location.hash === hash) select("stage-title").focus();
     else location.hash = hash;
   }
   const challenge = mountChallenge(select("challenge-panel"), {
-    async refreshProgress() {
+    async refreshProgress(signal) {
       if (!activeSlug || !active) throw new Error("No active case");
       const request = active;
       const projected = await caseRequest(
         "missions/" + encodeURIComponent(activeSlug),
         {
-          signal: request.signal,
+          signal: signal
+            ? AbortSignal.any([signal, request.signal])
+            : request.signal,
         },
       );
-      if (request.signal.aborted || active !== request)
+      if (signal?.aborted || request.signal.aborted || active !== request)
         throw new Error("Case changed");
       if (!releaseStates.has(projected.state)) {
         void load();
         throw new Error("Case unavailable");
       }
-      content.replaceChildren(dossierContent(projected, openStage));
+      content.replaceChildren(
+        dossierContent(projected, openStage, stagesByRef),
+      );
+      markStage();
       markCase(dossierState(projected));
       if (projected.creator && paper.hasAttribute("data-briefing")) {
         caseState.textContent = "Created by " + projected.creator;
@@ -268,7 +284,7 @@ export function mountDossier(root) {
         }
       }
       document.dispatchEvent(new Event("kn1ghts:progress"));
-      return projected;
+      return stagesByRef;
     },
     restoreStage(ref) {
       if (activeSlug && activeRef === ref)
@@ -289,6 +305,7 @@ export function mountDossier(root) {
     challenge.clear();
     active?.abort();
     active = undefined;
+    stagesByRef.clear();
     title.textContent = "";
     caseState.textContent = "";
     content.replaceChildren();
@@ -297,11 +314,7 @@ export function mountDossier(root) {
     layout.setAttribute("aria-busy", "false");
   }
 
-  async function load({
-    moveFocus = false,
-    restoreSlug = null,
-    restoreRef,
-  } = {}) {
+  async function load({ moveFocus = false, restoreSlug = null } = {}) {
     const route = readRoute();
     retire();
     if (!route) return;
@@ -326,6 +339,7 @@ export function mountDossier(root) {
         const item = element("li");
         const link = element("a", "", "case-folder");
         link.href = "#missions/" + key;
+        link.dataset.state = mission.label;
         if (slug === key) link.setAttribute("aria-current", "page");
         if (mission.creator)
           fileTab(link, mission, folders.childElementCount + 1);
@@ -363,20 +377,9 @@ export function mountDossier(root) {
           status.textContent = "This case file is unavailable.";
           return;
         }
-        detail = dossierContent(projected, openStage);
+        detail = dossierContent(projected, openStage, stagesByRef);
         label = dossierState(projected);
-        if (ref)
-          requestedStage = projected.stages.find(
-            (stage) =>
-              [
-                "available",
-                "solved",
-                "completed",
-                "open",
-                "eligible",
-                "released",
-              ].includes(stage.state) && stageReference(stage) === ref,
-          );
+        requestedStage = stagesByRef.get(ref);
       } else {
         detail = element(
           "p",
@@ -395,11 +398,11 @@ export function mountDossier(root) {
       markCase(label);
       if (creator) caseState.textContent = "Created by " + creator;
       content.replaceChildren(detail);
+      markStage();
       paper.hidden = false;
       if (ref && !requestedStage)
         status.textContent = "This stage is unavailable.";
       if (requestedStage) void challenge.show(requestedStage);
-      else if (restoreRef) focusStage(restoreRef);
       else if (moveFocus) title.focus();
     } catch (error) {
       if (request.signal.aborted || active !== request) return;
@@ -433,24 +436,33 @@ export function mountDossier(root) {
     const next = readRoute();
     activeSlug = next?.slug ?? null;
     activeRef = next?.ref;
-    if (next) {
-      void load({
-        moveFocus: Boolean(next.slug),
-        restoreSlug: previousSlug,
-        restoreRef:
-          previousSlug === next.slug && !next.ref ? previousRef : undefined,
-      });
-    } else retire();
+    if (!next) return retire();
+    // The stage endpoint still checks access. Keep the open file in place.
+    if (activeSlug && activeSlug === previousSlug && !paper.hidden) {
+      challenge.clear();
+      markStage();
+      const stage = stagesByRef.get(activeRef);
+      status.textContent =
+        activeRef && !stage ? "This stage is unavailable." : "";
+      if (stage) void challenge.show(stage);
+      else focusStage(previousRef);
+      return;
+    }
+    void load({ moveFocus: Boolean(next.slug), restoreSlug: previousSlug });
   }
 
   refresh.addEventListener("click", () => void load());
   window.addEventListener("hashchange", route);
   window.addEventListener("pageshow", (event) => {
-    if (event.persisted) route();
+    if (event.persisted) void load();
   });
+  window.addEventListener("pagehide", retire);
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) retire();
-    else if (location.hash.startsWith("#missions")) void load();
+    if (!location.hash.startsWith("#missions")) return;
+    if (document.hidden) {
+      if (!challenge.hasOpenForm()) retire();
+    } else if (challenge.hasOpenForm()) challenge.revalidate();
+    else void load();
   });
   route();
 }

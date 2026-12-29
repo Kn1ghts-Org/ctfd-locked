@@ -179,7 +179,7 @@ async function main() {
         ),
       );
       const startupCount = new Set(landingRequests).size;
-      await page.getByRole("link", { name: "Preview detective room" }).click();
+      await page.getByRole("link", { name: "Explore the office" }).click();
       await visibleNavigation(page);
       const art = page.locator("[data-scene-art]");
       await art.evaluate((image) => image.decode());
@@ -212,6 +212,15 @@ async function main() {
         const scene = page.locator("[data-scene]");
         await scene.locator(".board").hover();
         assert.equal(await caption.innerText(), "Wanted board");
+        await scene.locator(".approach").hover();
+        const deskEdge = scene.locator(".trace-approach");
+        await deskEdge.waitFor({ state: "visible" });
+        assert.equal(
+          await deskEdge.evaluate((path) => getComputedStyle(path).fill),
+          "none",
+        );
+        // Closing the path would draw across the props at the back of the desk.
+        assert.doesNotMatch(await deskEdge.getAttribute("d"), /z/i);
         await scene.locator(".approach").click();
         for (const [name, prop] of [
           ["Dossier desk", "desk"],
@@ -220,11 +229,12 @@ async function main() {
           await scene.getByRole("link", { name }).hover();
           assert.equal(await caption.innerText(), name);
 
-          const marker = scene.locator(".hotspot." + prop + "[data-inspected]");
-          assert(
-            await marker.evaluate(
-              (el) => getComputedStyle(el, "::after").content !== "none",
-            ),
+          const outline = scene.locator(".prop-outline .trace-" + prop);
+          // The outline aligns with the destination once the camera settles.
+          await outline.waitFor({ state: "visible", timeout: 2000 });
+          assert.equal(
+            await scene.locator(".prop-outline path:visible").count(),
+            1,
           );
         }
         await page.keyboard.press("Tab");

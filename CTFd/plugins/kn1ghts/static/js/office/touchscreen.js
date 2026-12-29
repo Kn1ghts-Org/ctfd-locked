@@ -1,24 +1,10 @@
-import { helmet } from "./helmet.js";
-
 const apps = [
-  [
-    "Profile",
-    "me",
-    "M16 10a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 22v-2a8 5 0 0 1 16 0v2",
-  ],
-  ["My team", "team", "M12 2 21 5v6q0 6-9 11-9-5-9-11V5ZM8 11l3 3 5-6"],
-  [
-    "Members",
-    "members",
-    "M13 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM2 20v-2q7-8 14 0v2M16 5q6 3 0 7m2 3q4 1 4 5",
-  ],
-  ["Leaderboard", "standings", "M2 21h20M3 20v-9h6v9m0 0V4h6v16m0 0v-6h6v6"],
-  ["Inbox", "announcements", "M2 5h20v14H2ZM2 6l10 8L22 6"],
-  [
-    "Directory",
-    "teams",
-    "M4 3h15v18H4ZM2 7h4m-4 5h4m-4 5h4M10 8h5m-5 4h5m-5 4h3",
-  ],
+  ["Profile", "me"],
+  ["My team", "team"],
+  ["Members", "members"],
+  ["Leaderboard", "standings"],
+  ["Inbox", "announcements"],
+  ["Directory", "teams"],
 ];
 
 function node(tag, text = "", style = "") {
@@ -26,23 +12,6 @@ function node(tag, text = "", style = "") {
   n.textContent = text;
   n.className = style;
   return n;
-}
-function icon(path, crest = false) {
-  const ns = "http://www.w3.org/2000/svg",
-    svg = document.createElementNS(ns, "svg"),
-    p = document.createElementNS(ns, "path");
-  svg.setAttribute("viewBox", crest ? "0 0 100 100" : "0 0 24 24");
-  svg.setAttribute("aria-hidden", "true");
-  p.setAttribute("d", path);
-  p.setAttribute("fill", crest ? "currentColor" : "none");
-  if (!crest) {
-    p.setAttribute("stroke", "currentColor");
-    p.setAttribute("stroke-width", "1.65");
-    p.setAttribute("stroke-linejoin", "round");
-    p.setAttribute("stroke-linecap", "round");
-  }
-  svg.append(p);
-  return svg;
 }
 function action(text, fn, style = "") {
   const b = node("button", text, style);
@@ -71,27 +40,50 @@ async function load(path, signal) {
 export function mountTouchscreen(frame, request = load) {
   const screen = frame.querySelector(".touchscreen");
   const login = document.querySelector("#phone a.action.primary");
+  const hint = login?.parentElement.querySelector("p");
+  const defaultHint = hint?.textContent;
   const header = node("div", "", "terminal-bar"),
     body = node("div", "", "terminal-body");
   body.setAttribute("aria-live", "polite");
   screen.replaceChildren(header, body);
+  // Team, Directory and Inbox share one selection and one request with the full panel.
+  const phone = document.querySelector("#phone[data-phone]");
+  const tabs = new Map(
+    Array.from(phone?.querySelectorAll("[data-handset]") ?? [], (tab) => [
+      tab.dataset.handset,
+      tab,
+    ]),
+  );
+  function syncSelection() {
+    for (const button of body.querySelectorAll("[data-app]")) {
+      const selected =
+        tabs.get(button.dataset.app)?.getAttribute("aria-selected") === "true";
+      if (selected) button.setAttribute("aria-current", "true");
+      else button.removeAttribute("aria-current");
+    }
+  }
+  phone?.addEventListener("phone:selection", () => {
+    if (body.classList.contains("apps")) syncSelection();
+    else home();
+  });
   let pending;
   function home(focus) {
+    if (hint) hint.textContent = defaultHint;
     pending?.abort();
-    header.replaceChildren(
-      icon(helmet, true),
-      node("strong", "KN1GHTS"),
-      node("span", "▂▄▆", "signal"),
-    );
+    header.replaceChildren();
     body.className = "terminal-body apps";
     body.replaceChildren();
-    for (const [name, id, path] of apps) {
-      const b = action(name, () => open(name, id));
+    for (const [name, id] of apps) {
+      const tab = tabs.get(id);
+      const b = action(name, () => {
+        if (tab) tab.dispatchEvent(new Event("phone:open"));
+        else open(name, id);
+      });
       b.dataset.app = id;
-      b.prepend(icon(path));
       body.append(b);
       if (id === focus) b.focus({ preventScroll: true });
     }
+    syncSelection();
   }
   function row(key, value) {
     if (value == null || value === "") return;
@@ -109,7 +101,7 @@ export function mountTouchscreen(frame, request = load) {
   function panel(label, back) {
     const btn = action("", back);
     btn.setAttribute("aria-label", "Back");
-    btn.append(icon("M20 12H4m7-7-7 7 7 7"));
+    btn.textContent = "←";
     header.replaceChildren(btn, node("strong", label));
     body.className = "terminal-body";
     body.replaceChildren();
@@ -125,16 +117,18 @@ export function mountTouchscreen(frame, request = load) {
       item ? item.name || "Message" : label,
       item || cursor ? back : () => home(id),
     );
-    if (login && id !== "standings") {
-      const link = node("a", "Sign in", "terminal-entry");
-      link.href = login.href;
-      body.append(node("p", "Sign in to access your agency account."), link);
-      return;
-    }
-    if (id === "announcements" && item) {
+    if (hint && id !== "standings") {
+      const messages = {
+        me: "Sign in to see your profile and score.",
+        team: "Sign in to open your team file.",
+        members: "Sign in to see who’s on your team.",
+        announcements: "Sign in to read your messages.",
+        teams: "Sign in to browse the team directory.",
+      };
+      hint.textContent = messages[id];
       body.append(
-        node("strong", item.title, "terminal-name"),
-        node("p", item.body),
+        node("p", "Private channel", "terminal-name"),
+        node("p", "Agency credentials required."),
       );
       return;
     }
@@ -161,7 +155,6 @@ export function mountTouchscreen(frame, request = load) {
         if (item) row("Slot", item.slot);
       } else if (path === "team") {
         body.append(node("strong", data.name, "terminal-name"));
-        if (id === "team") row("Members", data.members.length);
         for (const member of data.members) {
           const b = action(
             member.name,
@@ -174,27 +167,12 @@ export function mountTouchscreen(frame, request = load) {
       } else {
         if (data.state) body.append(node("small", data.state.toUpperCase()));
         for (const entry of data.items) {
-          if (id === "announcements")
-            body.append(
-              action(
-                entry.title,
-                () => open(label, id, entry),
-                "terminal-entry",
-              ),
-            );
-          else
-            row(
-              (entry.rank ? "#" + entry.rank + "  " : "") + entry.name,
-              entry.score + " pts",
-            );
-        }
-        if (!data.items.length)
-          body.append(
-            node(
-              "p",
-              id === "announcements" ? "No messages." : "No teams listed.",
-            ),
+          row(
+            (entry.rank ? "#" + entry.rank + "  " : "") + entry.name,
+            entry.score + " pts",
           );
+        }
+        if (!data.items.length) body.append(node("p", "No teams listed."));
         if (data.next_cursor != null)
           body.append(
             action(

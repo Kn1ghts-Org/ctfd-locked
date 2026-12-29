@@ -16,7 +16,7 @@ const appeals = {
 
 function poster(item) {
   const card = node("article");
-  card.className = "kn-poster";
+  card.className = "kn-poster kn-paper";
   const pending = item.appeal_status === "under_appeal";
   const restored = item.status === "overturned";
   const disqualified = confirmedDisqualification(item);
@@ -29,11 +29,6 @@ function poster(item) {
         : item.status;
   const header = node("div");
   header.className = "kn-poster-header";
-  const icon = node("img");
-  icon.src = new URL("../assets/fair-play-file.svg", import.meta.url).href;
-  icon.alt = "";
-  icon.width = 42;
-  icon.height = 42;
   const stamp = node(
     "strong",
     restored
@@ -45,7 +40,7 @@ function poster(item) {
           : decisions[item.status],
   );
   stamp.className = "kn-poster-stamp";
-  header.append(icon, stamp);
+  header.append(stamp);
   const details = node("dl");
   details.append(
     node("dt", "Decision"),

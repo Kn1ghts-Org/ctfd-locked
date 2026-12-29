@@ -1,0 +1,618 @@
+/* Shared by the room and the public CTFd scoreboard. */
+@font-face {
+  font-family: "Big Shoulders";
+  src: url("../assets/fonts/big-shoulders-display-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Special Elite";
+  src: url("../assets/fonts/special-elite-latin-400-normal.woff2")
+    format("woff2");
+  font-display: swap;
+}
+.room-main:has(.kn-public-panel:not([hidden])) {
+  padding: 1.1rem var(--gap) 3rem;
+}
+.room-main:has(.kn-public-panel:not([hidden])) .room-event {
+  padding-right: 8rem;
+  min-height: 1.6rem;
+  margin-bottom: 0.9rem;
+}
+.room-main .kn-public-panel {
+  scroll-margin-top: 14rem;
+  overflow-anchor: none;
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  background: none;
+  border: 0;
+}
+.kn-return {
+  position: absolute;
+  top: 0.55rem;
+  right: var(--gap);
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: #ffebc2;
+  text-underline-offset: 5px;
+}
+.kn-return:hover {
+  color: var(--brass);
+}
+.kn-public-panel,
+.kn-cork {
+  --type: "Special Elite", Courier, monospace;
+  --book: Newsreader, Georgia, serif;
+  --headline: "Big Shoulders", Impact, sans-serif;
+  --print: #2d2016;
+  --rust: #89271c;
+  overflow-wrap: anywhere;
+  --stock: url("../assets/stationery.webp");
+  --pin: radial-gradient(
+    circle at 33% 24%,
+    #ffe1c3 0 4%,
+    #cd5143 12%,
+    #92180d 36%,
+    #5f100c 65%,
+    #2e0f08 73%
+  );
+}
+.kn-cork {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(15rem, 29%) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(2rem, 4vw, 5rem);
+  margin: 0 auto;
+  min-height: min(76svh, 58rem);
+  padding: clamp(2rem, 4vw, 5rem);
+  color: var(--print);
+  font:
+    1rem/1.45 "Hanken Grotesk",
+    system-ui,
+    sans-serif;
+  border: clamp(12px, 1.4vw, 26px) ridge #3e271c;
+  border-radius: 2px;
+  background:
+    radial-gradient(
+      ellipse at 42% 24%,
+      #ffd69913,
+      transparent 19rem,
+      #13070393 56rem
+    ),
+    #452314 url("../assets/wanted.webp") 99.4% -1.8rem / 216% clamp(
+        56rem,
+        104%,
+        125rem
+      ) repeat-y;
+  box-shadow:
+    inset 0 0 0 2px #22140f,
+    inset 0 0 42px 12px #100501db,
+    0 0 0 2px #1c0f0b,
+    0 14px 30px #000b;
+}
+.kn-cork::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  pointer-events: none;
+  background:
+    linear-gradient(#ae7f47 0 0) left top,
+    linear-gradient(#ae7f47 0 0) right bottom,
+    linear-gradient(#ae7f47 0 0) right top,
+    linear-gradient(#ae7f47 0 0) left bottom;
+  background-repeat: no-repeat;
+  background-size: 1.8rem 3px;
+  border-inline: 3px solid #ae7f47;
+  mask: linear-gradient(
+    #000 1.8rem,
+    transparent 1.8rem calc(100% - 1.8rem),
+    #000 0
+  );
+}
+.kn-paper {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  color: var(--print);
+  overflow-wrap: anywhere;
+}
+/* Leave the content and focus ring unclipped. The paper alone has a torn edge. */
+.kn-paper::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(
+      118deg,
+      #5e280929,
+      transparent 19% 84%,
+      #6f380d30 93%,
+      #fff0c6 98%
+    ),
+    linear-gradient(
+      179deg,
+      transparent 48%,
+      #57320e18 49.8%,
+      #fffbe34f 50%,
+      transparent 52%
+    ),
+    linear-gradient(
+      87deg,
+      transparent 49%,
+      #4b301121 50%,
+      #fff6da59 50.3%,
+      transparent 52%
+    ),
+    linear-gradient(var(--tint, #e8bc703b) 0 0),
+    var(--stock) 45% 30% / 38rem;
+  clip-path: polygon(
+    0.8% 1%,
+    28% 0,
+    51% 1%,
+    93% 0,
+    99.8% 0.6%,
+    99.4% 20%,
+    100% 60%,
+    99.2% 86%,
+    100% 95%,
+    96% 99.6%,
+    80% 99%,
+    73% 100%,
+    68% 99.4%,
+    52% 100%,
+    32% 99%,
+    24% 99.8%,
+    17% 99%,
+    13% 99.7%,
+    10% 98%,
+    9% 99.5%,
+    0 99.8%,
+    0.6% 78%,
+    0 48%,
+    0.9% 31%,
+    0.1% 20%
+  );
+}
+.kn-paper::after,
+.kn-clippings i::after {
+  content: "";
+  position: absolute;
+  width: 1.1rem;
+  height: 1.1rem;
+  left: var(--tack, 50%);
+  top: 0.42rem;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: var(--pin);
+  box-shadow:
+    0 2px 1px #5c3527,
+    3px 5px 4px #2b150a82;
+}
+.kn-paper,
+.kn-clippings i {
+  filter: drop-shadow(2px 3px 1px #1a090677) drop-shadow(4px 9px 6px #160a04a6);
+}
+.kn-notice {
+  container-type: inline-size;
+  transform: rotate(-2.3deg);
+  padding: 2.4rem 8% 1.15rem;
+  --tint: #bd731d53;
+  text-align: center;
+  align-self: start;
+}
+.kn-notice h1 {
+  font: 900 28cqi/1.06 var(--headline);
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  margin: 0;
+  width: auto;
+  border-top: 4px double;
+  padding: 0.08em 0;
+  color: var(--print);
+}
+.kn-standings .kn-notice h1 {
+  font-size: 22cqi;
+}
+.kn-print {
+  aspect-ratio: 1.32;
+  background: center 64% / 170% url("../assets/riverside.webp");
+  background-position-x: 12%;
+  filter: grayscale(1) sepia(0.45) contrast(1.15);
+  mix-blend-mode: multiply;
+  border: 3px solid;
+}
+.kn-standings .kn-print {
+  background: center center/cover url("../assets/midnight.webp");
+}
+.kn-notice p {
+  margin: 1.15rem 0 0;
+  border-bottom: 1px solid #583d26;
+  padding-bottom: 0.9rem;
+  font: clamp(0.95rem, 6.5cqi, 1.38rem) / 1.38 var(--type);
+}
+.kn-notice .kn-list-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin: 0.35rem 0 0;
+}
+.kn-notice .action,
+.kn-appeals .action {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  font: 650 1.15rem/1.2 var(--book);
+  color: var(--rust);
+  background: none;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.kn-notice .action:hover,
+.kn-appeals .action:hover {
+  background: none;
+  color: #491211;
+}
+.kn-paper :focus-visible {
+  outline: 2px solid #572512;
+  outline-offset: 3px;
+}
+.kn-cork:not(:has(.kn-poster, table)) {
+  grid-template-columns: 100%;
+  justify-items: center;
+  align-content: center;
+  gap: 0;
+}
+.kn-cork:not(:has(.kn-poster, table)) .kn-notice {
+  width: min(100%, 27rem, max(20rem, 45svh));
+  padding-inline: min(7%, 3.5svh);
+}
+.kn-cork:not(:has(.kn-poster, table)) .kn-print {
+  aspect-ratio: 1.6;
+}
+.kn-clippings {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+}
+.kn-cork:has(.kn-poster, table) .kn-clippings {
+  display: none;
+}
+.kn-clippings svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  stroke: #961f10;
+  stroke-width: 2;
+  filter: drop-shadow(0 2px 1px #200d06bd);
+}
+.kn-clippings i {
+  background: #d6b789;
+  position: absolute;
+  width: 19%;
+  padding: 0.6% 0.6% 1.6%;
+  transform: rotate(var(--tilt));
+  transform-origin: top center;
+}
+.kn-clippings i::before {
+  content: "";
+  display: block;
+  background: var(--image);
+  aspect-ratio: var(--ratio, 1.5);
+  filter: grayscale(0.9) sepia(0.48) brightness(1.32);
+  mix-blend-mode: multiply;
+}
+.kn-clippings i::after {
+  top: -0.2rem;
+}
+.kn-street {
+  left: 6%;
+  top: 16%;
+  --tilt: -8deg;
+  --image: url("../assets/wanted.webp") 10.86% 14.2% / 1952% auto;
+}
+.kn-clippings .kn-map {
+  left: 12.8%;
+  top: 53.6%;
+  --tilt: 4deg;
+  --ratio: 1.04;
+  --image: url("../assets/wanted.webp") 39% 91% / 1730% auto;
+}
+.kn-car {
+  left: 66.5%;
+  top: 18.6%;
+  --tilt: 7deg;
+  --image: url("../assets/midnight.webp") center/cover;
+}
+.kn-prints {
+  left: 74.2%;
+  top: 59.5%;
+  --tilt: -7deg;
+  --image: url("../assets/wanted.webp") 11.92% 61% / 1802% auto;
+}
+
+.kn-poster-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: clamp(1.3rem, 2.4vw, 3rem);
+  align-items: start;
+}
+.kn-poster {
+  padding: 2.35rem 1.45rem 1.4rem;
+  transform: rotate(1.4deg);
+  --tack: 44%;
+}
+.kn-poster:nth-child(2n) {
+  transform: rotate(-1deg);
+  --tack: 58%;
+  --tint: #92622a20;
+}
+.kn-poster:nth-child(3n) {
+  transform: rotate(-1.8deg);
+  --tack: 37%;
+  --tint: #e6bd6850;
+}
+.kn-poster:nth-child(4n) {
+  transform: rotate(0.8deg);
+}
+.kn-poster:nth-child(2n)::before {
+  transform: scaleX(-1);
+  background-position: 60%;
+}
+.kn-poster:nth-child(3n)::before {
+  transform: rotate(180deg);
+}
+.kn-poster:nth-child(4n)::before {
+  clip-path: polygon(
+    0 1%,
+    55% 0.6%,
+    99.4% 0,
+    100% 74%,
+    99.3% 98%,
+    75% 100%,
+    40% 98%,
+    10% 99%,
+    0.3% 96%,
+    1% 32%
+  );
+}
+.kn-clippings i:nth-child(odd) {
+  clip-path: polygon(0 1%, 99% 0, 100% 97%, 35% 99%, 4% 100%, 0 95%);
+}
+.kn-clippings i:nth-child(even) {
+  clip-path: polygon(1% 0, 94% 1%, 99% 0, 100% 88%, 97% 99%, 48% 98%, 0 100%);
+}
+.kn-public-panel .kn-notice h1[tabindex="-1"] {
+  scroll-margin-top: 20rem;
+}
+.kn-cork[data-native-standings] {
+  margin-block: 1.5rem;
+}
+@media (min-width: 768px) and (min-height: 740px) {
+  .kn-cork:has(.kn-poster, table) .kn-notice {
+    position: sticky;
+    top: 7rem;
+    max-width: 48svh;
+  }
+}
+.kn-cork[data-native-standings] .kn-notice p {
+  margin-bottom: 0;
+}
+.kn-cork .kn-list-actions [hidden] {
+  display: none !important;
+}
+.kn-poster-stamp {
+  color: var(--rust);
+  font: 800 1.18rem/1.3 var(--headline);
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+.kn-poster[data-poster-state="overturned"] .kn-poster-stamp {
+  color: #215542;
+}
+.kn-poster h2,
+.kn-appeals h2 {
+  font: 650 clamp(1.65rem, 2.35vw, 2.55rem) / 1.1 var(--book);
+  margin: 0.5rem 0;
+  padding: 0.55rem 0 0.3rem;
+  border-block: 1px solid #5a371e8c;
+}
+.kn-public-summary {
+  margin: 1rem 0;
+  font: 1.02rem/1.48 var(--type);
+  white-space: pre-wrap;
+}
+.kn-poster dl {
+  font-size: 0.95rem;
+  margin: 0.65rem 0;
+  display: grid;
+  gap: 0.15rem 0.6rem;
+  grid-template-columns: auto 1fr;
+}
+.kn-poster dd {
+  margin: 0;
+}
+.kn-poster dt {
+  font-weight: 650;
+}
+.kn-appeals {
+  max-width: 48rem;
+  margin: 2rem auto 0;
+  padding: 2rem 6% 1.6rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.kn-appeals form {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.kn-appeals .action {
+  justify-self: start;
+}
+.kn-appeals select,
+.kn-appeals textarea {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  font: inherit;
+  color: inherit;
+  background: #fff9e678;
+  border: 1px solid #83592f;
+  padding: 0.55rem;
+  color-scheme: light;
+}
+.kn-cork .kn-snapshot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  color: #fff1ca;
+  margin: 0 0 0.5rem;
+  text-shadow: 0 2px 3px #100300;
+}
+.kn-cork .kn-state {
+  background: none;
+  color: inherit;
+  padding: 0;
+  margin-right: auto;
+  font: 600 1.65rem var(--book);
+}
+.kn-cork:not(:has(table)) .kn-snapshot {
+  margin: 2rem auto 0;
+  justify-content: center;
+}
+.kn-cork:not(:has(table)) .kn-state {
+  margin: 0;
+}
+.kn-cork table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 0.55rem;
+  color: var(--print);
+  font: 1.1rem/1.2 var(--type);
+}
+.kn-cork caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.kn-cork :is(th, td) {
+  border: none;
+  padding: 0.8rem 1rem;
+  text-align: left;
+  vertical-align: middle;
+}
+.kn-cork tr > :first-child {
+  width: 1%;
+  padding-left: 2.6rem;
+  text-align: center;
+  white-space: nowrap;
+}
+.kn-cork tr > :last-child {
+  text-align: right;
+  white-space: nowrap;
+  padding-right: 1.6rem;
+}
+.kn-cork thead th {
+  font:
+    600 1rem "Hanken Grotesk",
+    sans-serif;
+  color: #fff1ca;
+  text-shadow: 0 1px 3px #000;
+  padding-block: 0.15rem;
+}
+.kn-cork tbody tr {
+  background:
+    linear-gradient(92deg, #9e602343, transparent 22% 96%, #69351333),
+    var(--stock) center/34rem,
+    #eddbaf;
+  box-shadow: 1px 4px 4px #160803aa;
+  transform: rotate(-0.32deg);
+}
+.kn-cork tbody tr:nth-child(2n) {
+  background-position: 0 70%;
+  transform: rotate(0.2deg);
+}
+.kn-cork tbody tr:nth-child(3n) {
+  transform: rotate(-0.1deg);
+}
+.kn-cork tbody tr:hover {
+  background-color: #fff5cd;
+  background-blend-mode: normal, soft-light;
+}
+.kn-cork tbody th {
+  font: 600 clamp(1.2rem, 1.8vw, 1.75rem) / 1.2 var(--book);
+  overflow-wrap: anywhere;
+}
+.kn-cork tbody td:first-child {
+  position: relative;
+  color: var(--rust);
+  font-weight: 600;
+}
+.kn-cork tbody td:first-child::before {
+  content: "";
+  width: 0.78rem;
+  height: 0.78rem;
+  position: absolute;
+  left: 1rem;
+  top: calc(50% - 0.45rem);
+  border-radius: 50%;
+  background: var(--pin);
+  box-shadow: 1px 2px 2px #53220f97;
+}
+@media (max-width: 1000px) {
+  .kn-cork {
+    padding: 1.65rem;
+    gap: 1.5rem;
+  }
+  .kn-cork :is(th, td) {
+    padding-inline: 0.45rem;
+  }
+  .kn-notice {
+    padding-inline: 6%;
+  }
+  .kn-cork tr > :last-child {
+    padding-right: 0.7rem;
+  }
+}
+@media (max-width: 767px) {
+  .kn-cork {
+    grid-template-columns: 100%;
+    padding: 1.2rem;
+    min-height: 0;
+  }
+  .kn-clippings {
+    display: none;
+  }
+  .kn-notice {
+    justify-self: center;
+    width: min(100%, 20rem);
+    transform: rotate(-1deg);
+  }
+  .kn-cork tr > :first-child {
+    padding-left: 0.5rem;
+  }
+  .kn-cork tbody td:first-child::before {
+    display: none;
+  }
+  .kn-cork table {
+    font-size: 0.95rem;
+  }
+  .kn-cork tbody th {
+    font-size: 1.05rem;
+  }
+}

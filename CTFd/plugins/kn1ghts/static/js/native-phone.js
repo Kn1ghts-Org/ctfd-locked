@@ -4,10 +4,6 @@
   const navigation = document.querySelector("#base-navbars");
   const navbar = navigation?.closest(".navbar-expand-md");
   if (navbar) {
-    const stylesheet = document.createElement("link");
-    stylesheet.rel = "stylesheet";
-    stylesheet.href = new URL("../css/native-navigation.css", base).href;
-    document.head.append(stylesheet);
     navbar.classList.replace("navbar-expand-md", "navbar-expand-xxl");
     navbar.classList.add("kn-native-navbar");
 

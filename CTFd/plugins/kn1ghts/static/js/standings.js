@@ -116,7 +116,9 @@ export function mountStandings(
 }
 
 export function mountNativeStandings(scoreboard) {
-  const root = node("section");
+  const board = document.querySelector("#kn-rankings");
+  const root =
+    board?.content.firstElementChild.cloneNode(true) ?? node("section");
   root.dataset.nativeStandings = "";
   root.setAttribute("aria-label", "Public standings");
   scoreboard.before(root);
@@ -126,7 +128,7 @@ export function mountNativeStandings(scoreboard) {
   existing.append(summary);
   let mounted = false;
   const list = mountStandings(root, {
-    native: true,
+    native: !board,
     urlRoot: window.init?.urlRoot || "",
     onData() {
       if (mounted) return;

@@ -12,6 +12,6 @@
   {% endwith %}
   <p><a href="{{ url_for('auth.reset_password') }}">Forgot your password?</a></p>
   {% if registration_visible() %}
-  <p>New to the agency? <a href="{{ url_for('auth.register') }}">Join recruitment</a></p>
+  <p>New to the agency? <a href="{{ url_for('auth.register') }}">Register</a></p>
   {% endif %}
 {% endblock %}

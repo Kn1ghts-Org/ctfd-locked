@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>KN1GHTS — Three ways into a case</title>
+  <link rel="icon" href="../CTFd/plugins/kn1ghts/static/assets/knight.svg" />
+  <link rel="stylesheet" href="study.css" />
+  <body>
+    <main>
+      <section id="darkroom" aria-labelledby="photoTitle">
+        <div class="film">
+          <div
+            id="negative"
+            tabindex="0"
+            role="group"
+            aria-label="Move the loupe over the photograph, or use arrow keys to inspect a clue"
+          >
+            <div class="print"></div>
+            <div id="lens"></div>
+          </div>
+        </div>
+        <div class="caption">
+          <h1 id="photoTitle">Dead<br /><i>Letter</i></h1>
+          <div id="finding" aria-live="polite">
+            <b>The courier</b>
+            <p>He left with two envelopes.<br />He came back with one.</p>
+          </div>
+        </div>
+        <div class="help">
+          Move the lens over the print <span>← &nbsp; →</span>
+        </div>
+      </section>
+      <section id="dispatch" hidden aria-label="Newspaper case index">
+        <article>
+          <header>
+            <h1>The Calcutta Dispatch</h1>
+            <div>
+              <b>Friday, 12 July 1946</b><i>Evening edition</i><b>Two annas</b>
+            </div>
+          </header>
+          <div class="columns">
+            <div class="stories">
+              <h2>City desk</h2>
+              <button aria-pressed="true">
+                The last fare<small>Transport</small>
+              </button>
+              <button aria-pressed="false">
+                An empty chair<small>Crime</small>
+              </button>
+              <button aria-pressed="false">
+                The collector<small>Society</small>
+              </button>
+              <p>Choose a headline to read the case.</p>
+            </div>
+            <div class="article" aria-live="polite">
+              <h2 id="headline"></h2>
+              <figure>
+                <div id="picture"></div>
+                <figcaption></figcaption>
+              </figure>
+              <p id="lead"></p>
+            </div>
+          </div>
+        </article>
+      </section>
+      <section id="radio" hidden aria-label="Shortwave receiver">
+        <div class="radio-shell">
+          <div class="display">
+            <div class="tube">
+              <canvas
+                id="scope"
+                width="1300"
+                height="420"
+                aria-hidden="true"
+              ></canvas>
+              <output for="tuning" id="freq"></output>
+              <div id="transmission" aria-live="polite"></div>
+            </div>
+            <div class="ruler">
+              <input
+                type="range"
+                id="tuning"
+                aria-label="Tune the radio in kilohertz"
+                min="600"
+                max="1200"
+                value="920"
+              />
+            </div>
+          </div>
+          <div class="controls">
+            <div class="speaker"></div>
+            <div class="dial" aria-hidden="true"><div></div></div>
+            <div class="speaker"></div>
+          </div>
+        </div>
+        <div class="radio-hint">
+          Turn the dial or drag the red needle to pick up a transmission.
+        </div>
+      </section>
+    </main>
+    <nav aria-label="Concepts">
+      <strong>KN1GHTS</strong>
+      <button aria-pressed="true" aria-controls="darkroom">
+        <span>01</span> Darkroom
+      </button>
+      <button aria-pressed="false" aria-controls="dispatch">
+        <span>02</span> Evening paper
+      </button>
+      <button aria-pressed="false" aria-controls="radio">
+        <span>03</span> Shortwave
+      </button>
+      <div class="step">
+        <button aria-label="Previous concept">←</button
+        ><button aria-label="Next concept">→</button>
+      </div>
+    </nav>
+    <script src="study.js"></script>
+  </body>
+</html>

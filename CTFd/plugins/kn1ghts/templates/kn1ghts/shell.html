@@ -10,7 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>KN1GHTS Agency · Capture the Flag</title>
     <meta name="description" content="Meet the Director, join your team and investigate cases in the KN1GHTS Capture the Flag competition." />
-    <meta name="theme-color" content="#0d0d0b" />
+    <meta name="theme-color" content="#0b1012" />
     <meta name="page-type" content="software" />
     <meta name="site-kind" content="gaming" />
     <meta property="og:title" content="KN1GHTS · Capture the Flag" />
@@ -22,10 +22,11 @@
     <link rel="stylesheet" href="{{ url_for('kn1ghts.static', filename='css/agency.css') }}" />
     <link rel="stylesheet" href="{{ url_for('kn1ghts.static', filename='css/novel.css') }}" />
     <link rel="stylesheet" href="{{ url_for('kn1ghts.static', filename='css/stage.css') }}" />
-    <script type="module" src="{{ url_for('kn1ghts.static', filename='js/stage.js') }}"></script>
     <link rel="stylesheet" href="{{ url_for('kn1ghts.static', filename='css/room.css') }}" />
     <link rel="stylesheet" href="{{ url_for('kn1ghts.static', filename='css/fair-play.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('kn1ghts.static', filename='css/pinboard.css') }}" />
     <script type="module" src="{{ url_for('kn1ghts.static', filename='js/bootstrap.js') }}"></script>
+    <script type="module" src="{{ url_for('kn1ghts.static', filename='js/stage.js') }}"></script>
     <script type="module" src="{{ url_for('kn1ghts.static', filename='js/room.js') }}"></script>
     <script type="module" src="{{ url_for('kn1ghts.static', filename='js/prologue.js') }}"></script>
     {% if authed() %}
@@ -44,7 +45,7 @@
     <a class="skip-link action" href="#main">Skip to content</a>
     <header class="masthead" data-room-nav hidden>
       <div class="topbar">
-        <a class="wordmark" href="#landing" data-nav="landing" aria-label="KN1GHTS landing"><span>KN<span class="one">1</span>GHTS</span></a>
+        <a class="wordmark" href="#landing" data-nav="landing" aria-label="KN1GHTS landing"><span>KN1GHTS</span></a>
         <nav aria-label="Detective room">
           <a href="#room" data-nav="room">Room</a>
           <a href="#missions" data-nav="missions">Missions</a>
@@ -66,7 +67,7 @@
           <a class="tool" href="{{ url_for('kn1ghts.index', workspace='author') }}" aria-label="Author workspace" title="Author workspace">{{ icon('pen') }}</a>
           <a class="tool exit" href="{{ url_for('auth.logout') }}" aria-label="Sign out" title="Sign out">{{ icon('exit') }}</a>
           {% else %}
-          <a class="tool" href="{{ url_for('auth.login') }}">Sign in</a>
+          <a class="tool room-login" href="{{ url_for('auth.login') }}">Sign in</a>
           {% endif %}
         </div>
       </div>

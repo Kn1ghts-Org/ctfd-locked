@@ -15,22 +15,20 @@ import {
   mesh,
   group,
   box,
-  ball,
   cyl,
   rod,
-  ring,
-  plate,
   picture,
   shadow,
 } from "./studio.js";
 
 const height = 1.073;
-function insideCover(cover) {
-  return paint(760, 940, (c, w, h) => {
-    c.fillStyle = "#f1cc90";
+// Each face is a photographic print on a single piece of scored card.
+function coverPrint(cover, photo, inside) {
+  return paint(912, 1128, (c, w, h) => {
+    c.fillStyle = inside ? "#d1aa70" : "#c69c61";
     c.fillRect(0, 0, w, h);
-    c.globalAlpha = 0.6;
     c.globalCompositeOperation = "multiply";
+    c.globalAlpha = 0.55;
     c.drawImage(
       cover.image,
       cover.image.width * 0.36,
@@ -42,51 +40,138 @@ function insideCover(cover) {
       w,
       h,
     );
-    c.globalAlpha = 1;
     c.globalCompositeOperation = "source-over";
-    c.fillStyle = "#341e14";
-    c.textAlign = "center";
-    c.font = "bold 25px monospace";
-    c.fillText("K N 1 G H T S    /    B U R E A U   0 7", 380, 104);
-    c.fillRect(66, 137, 628, 5);
-    c.font = "900 105px Georgia, serif";
-    c.fillText("Case Files", 380, 258, 620);
-    c.fillRect(66, 298, 628, 3);
-    c.save();
-    c.translate(369, 536);
-    c.rotate(-0.098);
-    c.fillStyle = "#3923139c";
-    c.fillRect(-235, -135, 500, 343);
-    c.fillStyle = "#efdbac";
-    c.fillRect(-250, -154, 500, 344);
-    c.drawImage(
-      cover.image,
-      cover.image.width * 0.1,
-      cover.image.height * 0.7,
-      cover.image.width * 0.258,
-      cover.image.height * 0.16,
-      -231,
-      -133,
-      462,
-      269,
+    c.globalAlpha = 1;
+    const edge = c.createLinearGradient(
+      inside ? w : 0,
+      0,
+      inside ? w - 105 : 105,
+      0,
     );
-    c.fillStyle = "#392212";
-    c.font = "italic bold 24px Georgia,serif";
-    c.fillText("Field Office   •   Personnel", 0, 172);
-    c.fillStyle = "#dbc389a8";
-    c.fillRect(-83, -182, 166, 58);
-    c.restore();
-    c.translate(406, 817);
-    c.rotate(0.065);
-    c.strokeStyle = c.fillStyle = "#79190e";
-    c.lineWidth = 6;
-    c.strokeRect(-239, -43, 478, 86);
-    c.font = "bold 52px Georgia,serif";
-    c.fillText("CONFIDENTIAL", 0, 18, 442);
+    edge.addColorStop(0, "#3b210abc");
+    edge.addColorStop(0.32, "#462c1335");
+    edge.addColorStop(0.35, "#f7e6bc36");
+    edge.addColorStop(1, "#efce9400");
+    c.fillStyle = edge;
+    c.fillRect(0, 0, w, h);
+    if (!inside) {
+      if (photo) {
+        c.save();
+        c.translate(368, 582);
+        c.rotate(-0.17);
+        c.shadowColor = "#311904a8";
+        c.shadowOffsetY = 14;
+        c.shadowBlur = 14;
+        c.fillStyle = "#f5e6c7";
+        c.fillRect(-299, -203, 598, 427);
+        c.shadowColor = "transparent";
+        c.drawImage(photo, 285, 257, 599, 343, -280, -186, 560, 321);
+        c.fillStyle = "#2d1d14";
+        c.font = '35px "Special Elite",monospace';
+        c.fillText("Howrah Bridge", -257, 198);
+        c.restore();
+      }
+      c.fillStyle = "#302116";
+      c.font = '800 118px "Big Shoulders",sans-serif';
+      c.fillText("CASE FILES", 101, 219, 632);
+      c.fillRect(98, 247, 697, 6);
+      c.fillStyle = "#32180f77";
+      c.fillRect(0, 726, w, 16);
+      c.fillStyle = "#97372a";
+      c.fillRect(0, 722, w, 10);
+      c.fillStyle = "#e69568";
+      c.fillRect(0, 722, w, 3);
+      for (const r of [52, 47, 38, 15, 8]) {
+        c.fillStyle = {
+          52: "#542415",
+          47: "#882b1b",
+          38: "#a6361c",
+          15: "#ebb15c",
+          8: "#40281a",
+        }[r];
+        c.beginPath();
+        c.arc(771, 725, r, 0, pi * 2);
+        c.fill();
+      }
+      return;
+    }
+    c.translate(440, 568);
+    c.rotate(-0.06);
+    c.shadowBlur = 18;
+    c.shadowOffsetY = 13;
+    c.shadowColor = "#2b180bc2";
+    c.fillStyle = "#f5e7ca";
+    c.fillRect(-360, -450, 720, 900);
+    c.shadowColor = "transparent";
+    if (photo) c.drawImage(photo, 40, 0, 525, 600, -338, -428, 676, 772);
+    else
+      c.drawImage(
+        cover.image,
+        cover.image.width * 0.1,
+        cover.image.height * 0.7,
+        cover.image.width * 0.258,
+        cover.image.height * 0.16,
+        -338,
+        -428,
+        676,
+        772,
+      );
+    c.strokeStyle = "#9c261c";
+    c.lineWidth = 5;
+    c.beginPath();
+    c.ellipse(-96, 83, 143, 215, 0.17, -0.46, 6.32);
+    c.stroke();
+    c.fillStyle = "#413626";
+    c.font = '32px "Special Elite",monospace';
+    c.fillText("Howrah Bridge, 11:58 pm", -313, 409);
+    const clip = new Path2D(
+      "M-261 -450 L-256 -350 C-255 -320 -218 -321 -219 -352 L-225 -469 C-227 -506 -280 -503 -278 -466 L-276 -450",
+    );
+    for (const [color, width] of [
+      ["#392313", 10],
+      ["#bda47d", 6],
+      ["#ffeece", 2],
+    ]) {
+      c.strokeStyle = color;
+      c.lineWidth = width;
+      c.stroke(clip);
+    }
   });
 }
 
-function dossier(p, cover) {
+// Both surfaces share a hinge. A slight bend trails the leading edge during
+// the turn. Only the few vertices across the crease need to move.
+function folderCover(folder, cover, photo) {
+  const spine = group(folder, -0.831, 0.098, 0);
+  const surface = new T.PlaneGeometry(1.377, 1.698, 24, 1);
+  surface.translate(0.6885, 0, 0);
+  surface.rotateX(-pi / 2);
+  const front = lit(0xffffff, { map: coverPrint(cover, photo, false) });
+  const back = flat(0xfff4e2, {
+    map: coverPrint(cover, photo, true),
+    side: T.BackSide,
+  });
+  back.map.repeat.x = -1;
+  back.map.offset.x = 1;
+  mesh(spine, surface, front, 0, 0, 0);
+  mesh(spine, surface, back, 0, 0, 0);
+  const pos = surface.attributes.position;
+  const rest = pos.array.slice();
+  return (turn) => {
+    spine.rotation.z = (pi + 0.064) * turn;
+    const bend = Math.sin(pi * turn);
+    for (let i = 0; i < pos.count; i++) {
+      const x = rest[i * 3],
+        u = x / 1.377;
+      pos.setY(i, -bend * u * (1 - u) * (0.47 + rest[i * 3 + 2] * 0.1));
+    }
+    pos.needsUpdate = true;
+    surface.computeVertexNormals();
+    back.color.setScalar(0.55 + 0.45 * turn);
+  };
+}
+
+function dossier(p, cover, photo, stationery) {
   const g = group(p, -0.24, height, 0.16);
   g.rotation.y = 0.17;
   shadow(g, 0.04, 0.006, 0.035, 3.2, 2.65);
@@ -96,21 +181,9 @@ function dossier(p, cover) {
 
   const folder = group(g, -0.15, 0.064, 0);
   const stock = lit(0xe5dac7, { map: cover });
-  const backing = mesh(folder, dossierGeometry(false), stock);
+  const backing = mesh(folder, dossierGeometry(), stock);
   backing.scale.set(0.071, 0.057, 0.064);
-  const spine = group(folder, -0.831, 0.038, 0);
-  const flap = mesh(spine, dossierGeometry(true), stock, 0.831, -0.038, 0);
-  flap.scale.copy(backing.scale);
-  const inside = picture(
-    spine,
-    flat(0xffedcb, { map: insideCover(cover) }),
-    0.687,
-    -0.006,
-    0,
-    1.375,
-    1.692,
-  );
-  inside.rotation.set(pi / 2, 0, pi);
+  const turnCover = folderCover(folder, cover, photo);
   box(folder, 0x9e6031, -0.113, 0.011, 0, 1.43, 0.012, 1.693);
   const tabs = [0x743528, 0x374939, 0x765023, 0x303a44, 0x54343a, 0x34514a];
   for (let i = 0; i < tabs.length; i++) {
@@ -128,6 +201,18 @@ function dossier(p, cover) {
     );
     box(file, tabs[i], 0.692, 0, -0.61 + i * 0.244, 0.055, 0.005, 0.211);
   }
+  // Keep a real sheet under the cover through the whole turn. Only the text
+  // and links are HTML, so the page never flashes in above a moving flap.
+  const leaf = picture(
+    folder,
+    flat(0xffeecd, { map: stationery }),
+    -0.105,
+    0.044,
+    0.01,
+    1.303,
+    1.555,
+  );
+  leaf.rotation.x = -pi / 2;
   // In compact views the interactive directory is below the desk.
   const slips = group(folder, -0.106, 0.051, 0.01);
   for (let i = 0; i < tabs.length; i++) {
@@ -146,97 +231,136 @@ function dossier(p, cover) {
         0.014,
       );
   }
+  let lastTurn = -1;
   function open(t, compact) {
-    folder.position.set(-0.15 + 0.99 * t, 0.064 + 0.19 * t, 0.12 * t);
-    folder.rotation.y = -0.06 - 0.11 * t;
-    spine.rotation.z = (pi - 0.029) * t;
-    inside.visible = t > 0;
-    slips.visible = !!compact && t > 0;
+    // Slide the file clear of the lamp first, keeping it on the blotter.
+    const slide = T.MathUtils.smoothstep(t, 0, 0.66);
+    const turn = T.MathUtils.smoothstep(t, 0.25, 1);
+    folder.position.set(-0.15 + 0.99 * slide, 0.064, 0.12 * slide);
+    folder.rotation.y = -0.06 - 0.11 * slide;
+    if (turn !== lastTurn) {
+      turnCover(turn);
+      lastTurn = turn;
+    }
+    slips.visible = compact && turn > 0;
   }
   open(0);
-  const pen = group(g, 0.97, 0.102, 0.15);
-  pen.rotation.y = -0.133;
+  const pen = group(g, 0.03, 0.05, 1.14);
+  pen.rotation.y = 1.52;
   rod(pen, ink, v(0, 0, -0.56), v(0, 0, 0.34), 0.042);
   for (const z of [-0.51, -0.18, 0.29])
     rod(pen, brass, v(0, 0, z), v(0, 0, z + 0.024), 0.046);
   cyl(pen, brass, 0, 0, 0.442, 0.004, 0.045, 0.204).rotation.x = pi / 2;
-  return { desk: g, folder, open };
+  return { folder, open };
 }
 
-function lamp(p, scene) {
-  const g = group(p, -1.96, height, -0.64);
-  const enamel = new T.MeshPhongMaterial({
-    color: 0x282822,
-    specular: 0xe2ba74,
-    shininess: 15,
-  });
-  shadow(g, 0, 0.006, 0, 1.36, 0.97);
-  cyl(g, ink, 0, 0.046, 0, 0.411, 0.47, 0.091);
-  cyl(g, brass, 0, 0.108, 0, 0.397, 0.412, 0.035);
-  cyl(g, enamel, 0, 0.178, 0, 0.228, 0.395, 0.11);
-  const a = v(0, 0.32, 0),
-    b = v(-0.12, 1.27, -0.05),
-    c = v(0.76, 1.83, 0.1);
-  for (const point of [a, b, c]) {
-    ball(g, enamel, ...point.toArray(), 0.126);
-    cyl(
-      g,
-      brass,
-      point.x,
-      point.y,
-      point.z + 0.02,
-      0.077,
-      0.077,
-      0.24,
-    ).rotation.x = pi / 2;
-    ball(g, ink, point.x, point.y, point.z + 0.137, 0.042);
-  }
-  for (const [start, end] of [
-    [a, b],
-    [b, c],
-  ]) {
-    rod(g, bronze, start, end, 0.055);
-    rod(
-      g,
-      brass,
-      start.clone().add(v(-0.025, 0, 0.036)),
-      end.clone().add(v(-0.025, 0, 0.036)),
-      0.013,
+// The two CC0 models share a compact indexed format. Each part starts with
+// vertex and index counts, then signed 16-bit position, normal and UV tuples.
+function placeModel(parent, bytes, materials) {
+  const words = new Int16Array(bytes);
+  let offset = 0;
+  for (const material of materials) {
+    const count = words[offset++],
+      length = words[offset++] & 0xffff;
+    const positions = new Float32Array(count * 3);
+    const normals = new Float32Array(count * 3);
+    const uv = new Float32Array(count * 2);
+    for (let i = 0; i < count; i++) {
+      for (let k = 0; k < 3; k++)
+        positions[3 * i + k] = (words[offset++] * 2) / 32767;
+      for (let k = 0; k < 3; k++) normals[3 * i + k] = words[offset++] / 32767;
+      uv[2 * i] = words[offset++] / 32767;
+      uv[2 * i + 1] = words[offset++] / 32767;
+    }
+    const geometry = new T.BufferGeometry();
+    geometry.setAttribute(
+      "position",
+      new T.Float32BufferAttribute(positions, 3),
     );
-    rod(
-      g,
-      ink,
-      start.clone().add(v(0.045, 0, -0.1)),
-      end.clone().add(v(0.045, 0, -0.1)),
-      0.034,
-    );
+    geometry.setAttribute("normal", new T.Float32BufferAttribute(normals, 3));
+    geometry.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+    if (material.userData.quill)
+      geometry.setAttribute("localPoint", geometry.attributes.position.clone());
+    geometry.setIndex(Array.from(words.subarray(offset, offset + length)));
+    offset += length;
+    mesh(parent, geometry, material, 0, 0, 0);
   }
-  const head = group(g, c.x, c.y, c.z);
-  const dir = v(0.94, -1.74, 1.01).normalize();
-  head.quaternion.setFromUnitVectors(v(0, -1, 0), dir);
-  cyl(head, brass, 0, -0.15, 0, 0.116, 0.128, 0.153);
-  const profile = [
-    [0.1, -0.2],
-    [0.206, -0.223],
-    [0.304, -0.292],
-    [0.38, -0.388],
-    [0.434, -0.516],
-    [0.45, -0.59],
-  ];
-  const shell = new T.LatheGeometry(
-    profile.map((pt) => new T.Vector2(...pt)),
-    40,
+}
+
+// Window reflections follow the view, with a broad pane and a fine mullion.
+function windowLight(shader) {
+  shader.fragmentShader = shader.fragmentShader.replace(
+    "#include <opaque_fragment>",
+    `
+    vec3 r=reflect(-normalize(vViewPosition),normal);
+    float windowX = r.x + .15*r.y;
+    float pane = 1.-smoothstep(.055,.11,abs(windowX+.52));
+    float strip = 1.-smoothstep(.01,.028,abs(windowX+.35));
+    outgoingLight+=vec3(.29,.32,.28)*(pane+.7*strip)*smoothstep(-.15,.15,r.y);
+    #include <opaque_fragment>
+  `,
   );
-  enamel.side = T.DoubleSide;
-  mesh(head, shell, enamel, 0, 0, 0);
-  for (const [y, r] of [
-    [-0.24, 0.24],
-    [-0.59, 0.45],
-  ])
-    ring(head, brass, 0, y, 0, r, 0.024).rotation.x = pi / 2;
-  cyl(head, flat(0xffd381), 0, -0.585, 0, 0.431, 0.438, 0.019);
-  ball(head, flat(0xfffac6), 0, -0.565, 0, 0.145);
-  const source = c.clone().add(g.position).addScaledVector(dir, 0.64);
+}
+function quillFinish(shader) {
+  windowLight(shader);
+  shader.vertexShader =
+    "attribute vec3 localPoint; varying vec3 quillPoint;\n" +
+    shader.vertexShader.replace(
+      "#include <begin_vertex>",
+      "#include <begin_vertex>\nquillPoint=localPoint;",
+    );
+  shader.fragmentShader =
+    "varying vec3 quillPoint;\n" +
+    shader.fragmentShader.replace(
+      "#include <opaque_fragment>",
+      `
+    float h=quillPoint.y;
+    if(h<.425) {
+      float fresnel=pow(max(0.,1.-abs(dot(normal,normalize(vViewPosition)))),2.);
+      outgoingLight *= vec3(.12,.26,.34);
+      outgoingLight += vec3(.16,.23,.21)*fresnel;
+      if(h>.36 && h<.40) outgoingLight+=vec3(.25,.105,.024);
+    } else {
+      float t=clamp((h-.43)/.84,0.,1.);
+      float shaft=abs(quillPoint.x-(.009+.039*t+.119*t*t*t));
+      float vane=h-1.02*shaft-.55*shaft*shaft;
+      float grain=sin(460.*vane+sin(90.*vane));
+      float detail=1.-smoothstep(.003,.015,fwidth(vane));
+      outgoingLight *= vec3(1.6,1.14,.81)*(1.+detail*.28*grain);
+      outgoingLight+=vec3(.15,.095,.04)*(1.-smoothstep(.001,.008,shaft));
+    }
+    #include <opaque_fragment>
+  `,
+    );
+}
+
+function lamp(p, scene, models) {
+  const g = group(p, -2.015, height, -0.74);
+  g.rotation.y = 0.54;
+  shadow(g, 0, 0.006, 0, 1.65, 1.04);
+  const patina = new T.MeshPhongMaterial({
+    map: models.lampMap,
+    specular: 0xcca663,
+    shininess: 22,
+    emissive: 0x392b1c,
+    emissiveMap: models.lampMap,
+  });
+  const glass = new T.MeshPhongMaterial({
+    color: 0x168062,
+    emissive: 0x0a4938,
+    specular: 0x94debc,
+    shininess: 35,
+  });
+  glass.onBeforeCompile = patina.onBeforeCompile = windowLight;
+  placeModel(g, models.lamp, [
+    patina,
+    glass,
+    brass,
+    flat(0xffcd77),
+    flat(0xffebbb),
+  ]);
+  const source = g.position.clone().add(v(0.13, 1.33, 0.21));
+  const dir = v(1.04, -1.35, 0.67).normalize();
   const lamp = new T.SpotLight(0xffdb95, 7.5, 4.5, 0.86, 0.55, 2);
   lamp.position.copy(p.localToWorld(source.clone()));
   lamp.target.position.copy(p.localToWorld(source.clone().add(dir)));
@@ -247,12 +371,12 @@ function lamp(p, scene) {
   lamp.shadow.bias = -0.0003;
   scene.add(lamp, lamp.target);
   // A small pool of bounced light on the wood and shade.
-  const warm = new T.PointLight(0xffb45c, 4.6, 4.7);
+  const warm = new T.PointLight(0xffb45c, 2.25, 4.7);
   warm.position.copy(lamp.position).add(v(0.3, -0.2, 0.47));
   scene.add(warm);
   const halo = paint(256, 256, (c) => {
     const bloom = c.createRadialGradient(128, 128, 1, 128, 128, 128);
-    bloom.addColorStop(0, "#ffd188a0");
+    bloom.addColorStop(0, "#ffcf824d");
     bloom.addColorStop(0.25, "#ffbd5445");
     bloom.addColorStop(0.64, "#ffac3220");
     bloom.addColorStop(1, "#ff8c2100");
@@ -265,62 +389,30 @@ function lamp(p, scene) {
     blending: T.AdditiveBlending,
     depthWrite: false,
   });
-  picture(p, glow, source.x, source.y, source.z + 0.51, 3.15, 2.46);
-  // Translucent light volume, brightest at the lip of the enamel shade.
-  const beam = new T.ShaderMaterial({
-    vertexShader:
-      "varying vec2 st; varying float elevation;void main(){elevation=(modelMatrix*vec4(position,1.)).y;st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-    fragmentShader:
-      "varying vec2 st; varying float elevation;void main(){gl_FragColor=vec4(1.,.73,.32,.31*st.y*st.y*smoothstep(1.44,1.92,elevation));}",
-    transparent: true,
-    depthWrite: false,
-    blending: T.AdditiveBlending,
-  });
-  cyl(head, beam, 0, -1.744, 0, 0.422, 1.68, 2.29, 40);
+  picture(p, glow, source.x, source.y, source.z + 0.51, 2.45, 1.1);
   return (reading) => {
-    glow.visible = beam.visible = !reading;
-    lamp.intensity = reading ? 3.25 : 7.5;
-    warm.intensity = reading ? 2.6 : 4.6;
+    glow.opacity = 1 - reading;
+    lamp.intensity = 7.5 - 4.25 * reading;
+    warm.intensity = 2.25 - 0.65 * reading;
   };
 }
 
-export function props(root, scene, cover) {
-  const exposure = lamp(root, scene);
-  const well = group(root, -2.34, height, 0.58);
+export function props(root, scene, cover, photo, models) {
+  const exposure = lamp(root, scene, models);
+  const well = group(root, -2.22, height, 0.73);
   shadow(well, 0, 0.006, 0, 0.74, 0.64);
-  cyl(well, ink, 0, 0.13, 0, 0.184, 0.224, 0.25, 8);
-  cyl(well, brass, 0, 0.264, 0, 0.121, 0.19, 0.045, 8);
-  cyl(well, ink, 0, 0.316, 0, 0.1, 0.105, 0.084);
-  ring(well, brass, 0, 0.358, 0, 0.11, 0.016).rotation.x = -pi / 2;
-  const quill = group(well, 0, 0.32, 0);
-  quill.rotation.z = 0.36;
-  quill.scale.setScalar(0.73);
-  plate(
-    quill,
-    paper,
-    0,
-    0.18,
-    0,
-    [
-      [0, 0],
-      [-0.11, 0.22],
-      [-0.11, 0.36],
-      [-0.06, 0.33],
-      [-0.12, 0.44],
-      [-0.09, 0.64],
-      [0, 0.91],
-      [0.105, 0.59],
-      [0.046, 0.52],
-      [0.115, 0.54],
-      [0.11, 0.38],
-      [0.026, 0.3],
-      [0.096, 0.31],
-      [0.09, 0.18],
-    ],
-    0.012,
-    0.002,
-  );
-  rod(quill, bronze, v(0, 0, 0.023), v(0, 1, 0.023), 0.012);
+  well.rotation.y = 3.1;
+  const finish = new T.MeshPhongMaterial({
+    map: models.quillMap,
+    emissive: 0x756f65,
+    emissiveMap: models.quillMap,
+    specular: 0x57514b,
+    shininess: 27,
+    side: T.DoubleSide,
+  });
+  finish.userData.quill = true;
+  finish.onBeforeCompile = quillFinish;
+  placeModel(well, models.inkstand, [finish]);
   for (let i = 0; i < 3; i++) {
     const book = group(root, 2.1, height + 0.091 + i * 0.175, -0.85);
     book.rotation.y = 0.22 - i * 0.18;
@@ -340,5 +432,5 @@ export function props(root, scene, cover) {
     for (const side of [-1, 1])
       box(book, brass, side * 0.31, 0, 0.357, 0.022, 0.147, 0.01);
   }
-  return { ...dossier(root, cover), exposure };
+  return { ...dossier(root, cover, photo, models.stationery), exposure };
 }

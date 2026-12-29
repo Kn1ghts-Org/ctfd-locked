@@ -1,6 +1,6 @@
 <section class="case-desk" id="missions" data-room-view="missions" data-case-desk hidden>
   <header class="case-header">
-    <div><p class="eyebrow">Confidential case files</p><h1 tabindex="-1">Dossier desk</h1></div>
+    <h1 tabindex="-1">Dossier <em>desk</em></h1>
     <div class="case-actions">
       <button type="button" class="action" data-refresh-cases>Refresh files</button>
       <a class="action" data-open-outro href="#outro" hidden>View final report</a>
@@ -18,16 +18,23 @@
     <article class="case-paper" data-case-paper aria-labelledby="case-document-title" hidden>
       <header class="case-document-header">
         <a href="#missions" class="case-index">Back to files</a>
-        <p class="case-classification">Agency confidential</p>
+        <p class="case-classification"></p>
         <h2 id="case-document-title" tabindex="-1" data-case-title></h2>
         <p class="case-document-state" data-case-state></p>
       </header>
-      <div data-case-content></div>
       <section class="challenge-panel" data-challenge-panel data-nonce="{{ Session.nonce }}" data-native-url="{{ url_for('challenges.listing') }}" aria-labelledby="stage-title" hidden>
-        <div class="challenge-actions"><button type="button" class="action" data-stage-close>Close stage file</button></div>
+        <div class="challenge-actions"><span data-stage-number></span><button type="button" class="action" data-stage-close>Close stage file</button></div>
         <h3 id="stage-title" tabindex="-1" data-stage-title></h3>
         <p data-stage-points></p>
         <p data-stage-description></p>
+        <form data-stage-form hidden>
+          <label for="stage-submission">Flag</label>
+          <input id="stage-submission" data-stage-submission type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-describedby="stage-status" required />
+          <button type="submit" class="action primary" data-stage-submit>Submit flag</button>
+        </form>
+        <p id="stage-status" role="status" data-stage-status></p>
+        <button type="button" class="action" data-stage-retry hidden>Retry</button>
+        <a class="action" href="{{ url_for('auth.login', next=url_for('kn1ghts.index', _anchor='missions')) }}" data-stage-login hidden>Sign in again</a>
         <section hidden><h4>Permitted resources</h4><ul data-stage-resources></ul></section>
         <section class="secure-resources" data-stage-locked data-url-root="{{ request.script_root }}" aria-labelledby="secure-resources-title" hidden>
           <h4 id="secure-resources-title">Secure resources</h4>
@@ -54,15 +61,8 @@
           <a class="action" href="{{ url_for('auth.login', next=url_for('kn1ghts.index', _anchor='missions')) }}" data-locked-login hidden>Sign in again</a>
           <button type="button" class="action" data-locked-refresh hidden>Refresh resources</button>
         </section>
-        <form data-stage-form hidden>
-          <label for="stage-submission">Flag</label>
-          <input id="stage-submission" data-stage-submission type="password" autocomplete="off" spellcheck="false" required />
-          <button type="submit" class="action primary" data-stage-submit>Submit flag</button>
-        </form>
-        <p role="status" data-stage-status></p>
-        <button type="button" class="action" data-stage-retry hidden>Retry</button>
-        <a class="action" href="{{ url_for('auth.login', next=url_for('kn1ghts.index', _anchor='missions')) }}" data-stage-login hidden>Sign in again</a>
       </section>
+      <div data-case-content></div>
     </article>
   </div>
 </section>

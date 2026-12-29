@@ -12,10 +12,10 @@
 .auth-file {
   display: grid;
   width: min(100%, 32rem);
-  background: #141611ee;
+  background: #0b1012f5;
   padding: clamp(1.5rem, 4vw, 3rem);
   border: 1px solid var(--line);
-  animation: arrive 240ms ease-out;
+  border-block-start: 4px solid var(--seal);
 }
 .auth-art {
   display: flex;
