@@ -40,10 +40,10 @@ The reviewer saw a brief landing screen on a phone link, rows over the wrong roo
 
 The reviewer found the opening clearer, the first room action obvious and the two halves of the phone more cohesive. Three issues remained in that build.
 
-| Observation | Follow-up |
-| --- | --- |
-| Inbox on the handset could leave My Team selected beside it. | My Team, Directory and Inbox now share one selection and one results panel. Selecting a tab also updates the handset. |
-| Switching from My Team to Directory moved the right column up 44 pixels. | The tabs now stay anchored and results grow below. All three tab positions matched in a 1440 × 900 browser check. |
-| The hanging streetlamp washed out the upper-right controls. | A darker upper edge and closer shadow keep the controls legible over the illustration. |
+| Observation                                                              | Follow-up                                                                                                             |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| Inbox on the handset could leave My Team selected beside it.             | My Team, Directory and Inbox now share one selection and one results panel. Selecting a tab also updates the handset. |
+| Switching from My Team to Directory moved the right column up 44 pixels. | The tabs now stay anchored and results grow below. All three tab positions matched in a 1440 × 900 browser check.     |
+| The hanging streetlamp washed out the upper-right controls.              | A darker upper edge and closer shadow keep the controls legible over the illustration.                                |
 
 The direct phone link and the desk route placed the touchscreen within one pixel of each other at 1440 × 900 and 2560 × 1400. Room moves take 182 ms, the hinge opens in 210 ms and the dossier opens in 225 ms. The motion switch or system reduced-motion preference makes these immediate. These durations describe the programmed transitions. Frame delivery depends on the browser and graphics hardware.

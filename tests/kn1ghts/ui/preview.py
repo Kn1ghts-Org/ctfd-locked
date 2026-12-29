@@ -97,12 +97,19 @@ class Preview(SimpleHTTPRequestHandler):
             self.send_content(json.dumps(mock_bootstrap()), "application/json")
         elif path == "/api/v1/kn1ghts/standings":
             self.send_content(
-                json.dumps({"success": True, "data": {"state": "live", "items": [], "next_cursor": None}}),
+                json.dumps(
+                    {
+                        "success": True,
+                        "data": {"state": "live", "items": [], "next_cursor": None},
+                    }
+                ),
                 "application/json",
             )
         elif path == "/api/v1/kn1ghts/wanted":
             self.send_content(
-                json.dumps({"success": True, "data": {"items": [], "next_cursor": None}}),
+                json.dumps(
+                    {"success": True, "data": {"items": [], "next_cursor": None}}
+                ),
                 "application/json",
             )
         elif path.startswith(STATIC_URL + "/"):

@@ -4,19 +4,19 @@ The red envelope in the rain marks the active menu choice. Inside the office, a 
 
 ## Player palette
 
-| Role | Value | Use |
-| --- | --- | --- |
-| Background | #0B1012 | Room surround and flag input |
-| Panel | #1B282C | Hover state |
-| Inset | #11191C | Challenge and resource panels |
-| Line | #344144 | Dividers |
-| Ink | #FAF4E6 | Text on dark surfaces |
-| Muted | #B2BFBC | Metadata |
-| Paper | #D8C7A2 | File tabs and stationery fallback |
-| Paper ink | #28251F | Case text |
-| Brass | #FFBF63 | Focus, points and active links |
-| Seal | #FF6546 | Menu envelope and flag submission |
-| Success | #86D6B1 | Confirmed solve on dark surfaces |
+| Role       | Value   | Use                               |
+| ---------- | ------- | --------------------------------- |
+| Background | #0B1012 | Room surround and flag input      |
+| Panel      | #1B282C | Hover state                       |
+| Inset      | #11191C | Challenge and resource panels     |
+| Line       | #344144 | Dividers                          |
+| Ink        | #FAF4E6 | Text on dark surfaces             |
+| Muted      | #B2BFBC | Metadata                          |
+| Paper      | #D8C7A2 | File tabs and stationery fallback |
+| Paper ink  | #28251F | Case text                         |
+| Brass      | #FFBF63 | Focus, points and active links    |
+| Seal       | #FF6546 | Menu envelope and flag submission |
+| Success    | #86D6B1 | Confirmed solve on dark surfaces  |
 
 Big Shoulders Display sets the KN1GHTS wordmark. Special Elite marks the Director's cue and short typewritten notes. Newsreader carries the Director's dialogue and case titles. Hanken Grotesk is for controls and navigation. Use monospace for times, points, stage references and preformatted evidence. Preserve the native light and dark modes. Pair colour with a label for every state.
 
