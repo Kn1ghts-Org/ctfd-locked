@@ -57,24 +57,32 @@ function showRoute({ focus = false } = {}) {
     next === "room" && current !== "landing" ? sourceLinks.get(current) : null;
   // Navigate immediately. Only the decorative stage stays behind for the
   // camera move, so loading the destination never waits on an animation.
-  if (current === "room" && opening === next && camera.matches) {
+  if (
+    (next === "phone" && !scene.hasAttribute("data-art-failed")) ||
+    (current === "room" && opening === next && camera.matches)
+  ) {
     scene.dataset.destination = next;
   } else if (next !== current) {
     delete scene.dataset.destination;
   }
+  scene.toggleAttribute(
+    "data-files",
+    hash === "missions" && !scene.hasAttribute("data-art-failed"),
+  );
   opening = undefined;
   for (const [key, view] of views) view.hidden = next !== key;
   if (next !== "room") inspect(null);
   if (inRoom) preparePhone();
   if (next === "missions") prepareDossier(views.get(next));
-  if (next === "board" && !boardModule) {
+  if (next === "board" && next !== current) {
     const board = views.get(next);
-    boardModule = import("./board.js")
+    boardModule ??= import("./board.js")
       .then(({ mountBoard }) => mountBoard(board))
       .catch(() => {
         board.querySelector("[data-wanted-posters]").textContent =
           "The board could not load. Refresh the page to try again.";
       });
+    boardModule.then((list) => list?.load());
   }
   if (next === "standings" && !standingsModule) {
     const result = views.get(next).querySelector("[data-standings-table]");
@@ -114,7 +122,7 @@ document.addEventListener("click", (event) => {
   if (
     current === "room" &&
     event.pointerType === "mouse" &&
-    ["missions", "phone", "board"].includes(destination) &&
+    ["missions", "phone", "board", "standings"].includes(destination) &&
     !scene.hasAttribute("data-art-failed")
   ) {
     opening = destination;
@@ -140,6 +148,7 @@ document.addEventListener("keydown", (event) => {
 window.addEventListener("hashchange", () => showRoute({ focus: true }));
 // If the pointer is parked over a prop, Tab must still inspect the focused one.
 let inspected;
+scene.addEventListener("viewchange", () => inspect(null));
 function inspect(link) {
   if (inspected === link) return;
   inspected?.removeAttribute("data-inspected");
@@ -163,6 +172,9 @@ for (const link of scene.querySelectorAll(".hotspot")) {
 
 function handleArtFailure() {
   scene.setAttribute("data-art-failed", "");
+  scene.removeAttribute("data-files");
+  for (const link of scene.querySelectorAll(".hotspot"))
+    link.hidden = link.matches(".approach");
 }
 for (const art of scene.querySelectorAll("img")) {
   art.addEventListener("error", handleArtFailure);

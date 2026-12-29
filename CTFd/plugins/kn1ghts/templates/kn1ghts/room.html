@@ -8,20 +8,42 @@
     <p data-event-restrictions hidden>Submissions and private challenge resources are closed. You can still review your completed dossiers.</p>
     <button class="action" type="button" hidden>Refresh event status</button>
   </div>
-  <div class="scene" data-scene>
+  <div class="scene" data-scene data-vantage="office">
     {{ stage('room') }}
+    <section class="touchscreen" aria-label="Spy phone touchscreen" hidden></section>
     <section class="office" id="room" data-room-view="room" hidden>
       <header class="room-title">
-        <h1 tabindex="-1">Detective <em>room</em></h1>
+        <h1 tabindex="-1" aria-live="polite"><span>Detective</span> <em>room</em></h1>
       </header>
       <nav class="destinations" aria-label="Room destinations">
+        <button type="button" class="hotspot approach" aria-describedby="approach-overview"><span>Approach desk</span></button>
+        <p class="overview"><strong aria-hidden="true">Writing desk</strong><span id="approach-overview">Move closer to inspect the dossier or use the spy phone.</span></p>
         {% for item, route, label, description in [
           ('desk', 'missions', 'Dossier desk', 'Read case files, inspect evidence and submit flags.'),
           ('phone', 'phone', 'Spy phone', 'Check your team roster and read agency messages.'),
-          ('board', 'board', 'Wanted board', 'Review published Fair Play decisions and appeals.')
+          ('board', 'board', 'Wanted board', 'Review published Fair Play decisions and appeals.'),
+          ('records', 'standings', 'Agency records', 'Check team standings in the archives.')
         ] %}
-        <a class="hotspot {{ item }}" href="#{{ route }}" aria-describedby="{{ item }}-overview"><span>{{ label }}</span></a>
+        <a class="hotspot {{ item }}" href="#{{ route }}" {% if item in ("desk", "phone") %}hidden{% endif %} aria-describedby="{{ item }}-overview{% if item == 'board' %} wanted-summary{% endif %}"><span>{{ label }}</span></a>
         <p class="overview"><strong aria-hidden="true">{{ label }}</strong><span id="{{ item }}-overview">{{ description }}</span></p>
+        {% endfor %}
+        <span id="wanted-summary" hidden></span>
+      </nav>
+      <nav class="poster-pages" aria-label="Wanted posters" hidden>
+        <button type="button" aria-label="Previous posters">‹</button>
+        <span aria-live="polite"></span>
+        <button type="button" aria-label="Next posters">›</button>
+      </nav>
+      <nav class="scene-arrows" aria-label="Explore the office">
+        {% for direction, label in [('left','Agency archives'), ('forward','Writing desk'), ('right','Wanted board')] %}
+        <button type="button" class="scene-arrow" data-step="{{ direction }}" aria-label="{{ label }}">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M5 34 23 11 25 10 43 34 25 27 23 27Z" fill="currentColor"/>
+            <path d="M10 30 24 14 38 30 24 24Z" fill="#241f1b"/>
+            <path d="M19 31 24 29 29 31 24 37Z" fill="currentColor"/>
+          </svg>
+          <span>{{ label }}</span>
+        </button>
         {% endfor %}
       </nav>
     </section>
@@ -32,8 +54,10 @@
 <section class="room-panel dossier" id="missions" data-room-view="missions" hidden>
   <h1 tabindex="-1">Dossier desk</h1>
   <p>The files are sealed. Sign in to see the cases assigned to your team.</p>
-  <a class="action primary" href="{{ url_for('auth.login') }}">Sign in</a>
-  <a class="action" href="#room" data-return>Back to room</a>
+  <div class="file-login">
+    <a class="action primary" href="{{ url_for('auth.login') }}">Sign in</a>
+    <a class="action" href="#room" data-return>Back to room</a>
+  </div>
 </section>
 {% endif %}
 {% if authed() %}

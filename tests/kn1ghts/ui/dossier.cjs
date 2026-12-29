@@ -22,9 +22,44 @@ async function run() {
       let state = "scheduled";
       let detailReads = 0;
       let indexFailure = true;
+      let wave = 0;
       const errors = [];
       page.on("pageerror", (error) => errors.push(error.message));
       await mockPage(page, markup, (route, endpoint) => {
+        if (wave && endpoint.startsWith("missions")) {
+          const items = Array.from({ length: 6 }, (_, i) => ({
+            slug: "case-" + i,
+            title: "Operation " + i,
+            creator: "Agent " + i,
+            available: wave * 3,
+            solved: 0,
+            state: "released",
+          }));
+          if (endpoint === "missions") return success(route, { items });
+          const mission = items.find(
+            (item) => endpoint === "missions/" + item.slug,
+          );
+          if (!mission) return failure(route, 404, "not_found", "Not found");
+          return success(route, {
+            ...mission,
+            sections: [
+              {
+                heading: "Mission overview",
+                body: "Orders for " + mission.creator,
+                asset_ids: [],
+              },
+            ],
+            stages: Array.from({ length: wave * 3 }, (_, i) => ({
+              state: "available",
+              ordinal: i + 1,
+              challenge_ref: mission.slug + "-" + (i + 1),
+              name: "Task " + (i + 1),
+              category: "Forensics",
+              points: 100,
+            })),
+            next_wave: true,
+          });
+        }
         if (endpoint === "missions") {
           if (indexFailure) {
             indexFailure = false;
@@ -65,6 +100,9 @@ async function run() {
         });
       });
       await page.goto(entry + "#room");
+      await page.keyboard.press("Tab");
+      assert.equal(await page.locator(":focus").innerText(), "Approach desk");
+      await page.keyboard.press("Enter");
       await page.keyboard.press("Tab");
       assert.equal(await page.locator(":focus").innerText(), "Dossier desk");
       await page.keyboard.press("Enter");
@@ -121,6 +159,36 @@ async function run() {
       await page.goto(entry + "#missions/undiscoverable");
       await page.getByText("This case file is unavailable.").waitFor();
       assert.equal(detailReads, 1);
+      wave = 1;
+      await page.goto(entry + "#missions");
+      const files = page.locator(".case-folder[data-file]");
+      await files.nth(5).waitFor();
+      assert.equal(await files.count(), 6);
+      for (const i of [5, 0]) {
+        await files.nth(i).click();
+        await page.getByText("Orders for Agent " + i).waitFor();
+        assert.equal(await page.locator(".open-task").count(), 3);
+        assert.equal(await page.locator(".classified").count(), 3);
+        assert.equal(
+          await page
+            .locator(".classified :is(a,button,[data-stage-ref])")
+            .count(),
+          0,
+        );
+        assert.equal(await page.getByText("Task 4").count(), 0);
+        await page.getByRole("link", { name: "Back to files" }).click();
+        await files.first().waitFor();
+      }
+      wave = 2;
+      await files.nth(2).click();
+      await page.getByText("Task 6").waitFor();
+      assert.equal(await page.locator(".open-task").count(), 6);
+      assert.equal(await page.locator(".classified").count(), 3);
+      assert(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
       assert.deepEqual(errors, []);
       console.log(
         width +
