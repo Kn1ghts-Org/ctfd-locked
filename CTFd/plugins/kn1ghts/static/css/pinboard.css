@@ -47,18 +47,29 @@
   --type: "Special Elite", Courier, monospace;
   --book: Newsreader, Georgia, serif;
   --headline: "Big Shoulders", Impact, sans-serif;
-  --print: #2d2016;
+  --print: #25180ff2;
   --rust: #89271c;
   overflow-wrap: anywhere;
-  --stock: url("../assets/stationery.webp");
+  --sheets: url("../assets/notice-sheets.webp");
+  --strips: url("../assets/notice-strips.webp");
+  --wrinkled: center 31.37% / 100% 595.35%;
   --pin: radial-gradient(
-    circle at 33% 24%,
-    #ffe1c3 0 4%,
-    #cd5143 12%,
-    #92180d 36%,
-    #5f100c 65%,
-    #2e0f08 73%
-  );
+      ellipse at 28% 22%,
+      #fff4d7 0 4%,
+      #ffcc9955 10%,
+      transparent 24%
+    ),
+    radial-gradient(
+      circle at 40% 34%,
+      #e55336,
+      #a91910 39%,
+      #640e0a 61%,
+      #280b07 72%,
+      #df8860 90%
+    );
+  --pin-shadow: inset 1px 1px 1px #fff1ca66, 1px 2px 0 #471408,
+    2px 4px 1px -1px #25140d, 3px 6px 2px -1px #2f130bbe,
+    6px 10px 4px 0 #32160873;
 }
 .kn-cork {
   position: relative;
@@ -69,51 +80,94 @@
   gap: clamp(2rem, 4vw, 5rem);
   margin: 0 auto;
   min-height: min(76svh, 58rem);
-  padding: clamp(2rem, 4vw, 5rem);
+  --gutter: clamp(2rem, 4vw, 5rem);
+  padding: calc(var(--rim) + var(--gutter));
   color: var(--print);
   font:
     1rem/1.45 "Hanken Grotesk",
     system-ui,
     sans-serif;
-  border: clamp(12px, 1.4vw, 26px) ridge #3e271c;
-  border-radius: 2px;
+  --rim: clamp(16px, 1.7vw, 34px);
+  border: none;
   background:
-    radial-gradient(
-      ellipse at 42% 24%,
-      #ffd69913,
-      transparent 19rem,
-      #13070393 56rem
-    ),
+    radial-gradient(ellipse at 34% 25%, #f7b9651c, #210e0552 52rem, #13090383),
     #452314 url("../assets/wanted.webp") 99.4% -1.8rem / 216% clamp(
         56rem,
         104%,
         125rem
       ) repeat-y;
   box-shadow:
-    inset 0 0 0 2px #22140f,
-    inset 0 0 42px 12px #100501db,
-    0 0 0 2px #1c0f0b,
-    0 14px 30px #000b;
+    inset 0 0 0 calc(var(--rim) + 2px) #150b06,
+    inset 7px 12px 16px calc(var(--rim) - 4px) #0c0603f5,
+    inset 0 0 48px calc(var(--rim) + 11px) #100501aa,
+    0 2px 0 2px #1c0f0b,
+    3px 14px 24px #000c;
 }
+/* Expose just the wooden moulding on the left half of the room atlas. */
 .kn-cork::before {
   content: "";
   position: absolute;
-  inset: 5px;
-  pointer-events: none;
+  inset: 0;
+  z-index: -2;
+  border: var(--rim) solid transparent;
   background:
-    linear-gradient(#ae7f47 0 0) left top,
-    linear-gradient(#ae7f47 0 0) right bottom,
-    linear-gradient(#ae7f47 0 0) right top,
-    linear-gradient(#ae7f47 0 0) left bottom;
-  background-repeat: no-repeat;
-  background-size: 1.8rem 3px;
-  border-inline: 3px solid #ae7f47;
-  mask: linear-gradient(
-    #000 1.8rem,
-    transparent 1.8rem calc(100% - 1.8rem),
-    #000 0
-  );
+    linear-gradient(125deg, #edb77436, transparent 42%, #0b05042b),
+    url("../assets/wanted.webp") 1.18% 48% / 200% 103% #352011;
+  background-origin: border-box;
+  box-shadow:
+    inset 0 1px 1px #dfa36694,
+    inset 3px 4px 3px #0c0406a6,
+    inset -2px -3px 2px #0b0301,
+    inset 0 0 0 5px #23130c55;
+  mask:
+    linear-gradient(black 0 0) border-box,
+    linear-gradient(black 0 0) padding-box;
+  mask-composite: exclude;
+  pointer-events: none;
 }
+/* A single overhead light, partly cut by the blinds, across every layer. */
+.kn-cork::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  --rivet: radial-gradient(
+      circle,
+      #b8905a 1px,
+      #80603a 2px,
+      #241206 3px,
+      #a87943 4px,
+      transparent 5px
+    )
+    no-repeat;
+  background:
+    var(--rivet) left top / var(--rim) var(--rim),
+    var(--rivet) right top / var(--rim) var(--rim),
+    var(--rivet) left bottom / var(--rim) var(--rim),
+    var(--rivet) right bottom / var(--rim) var(--rim),
+    linear-gradient(
+      111deg,
+      #0d100fa6,
+      transparent 17% 68%,
+      #14110d35 86%,
+      #100c0871
+    ),
+    radial-gradient(
+      ellipse 77% 86% at 39% 33%,
+      transparent 37%,
+      #260f0422 70%,
+      #0f090957
+    ),
+    repeating-linear-gradient(
+        157deg,
+        transparent 0 50px,
+        #1b150c14 59px 72px,
+        transparent 84px
+      )
+      left top / 100% min(100%, 58rem) no-repeat;
+}
+
 .kn-paper {
   position: relative;
   isolation: isolate;
@@ -121,88 +175,38 @@
   color: var(--print);
   overflow-wrap: anywhere;
 }
-/* Leave the content and focus ring unclipped. The paper alone has a torn edge. */
+/* Two translucent sheets. Keep the silhouette independent of the focus ring. */
 .kn-paper::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 0;
-  background:
-    linear-gradient(
-      118deg,
-      #5e280929,
-      transparent 19% 84%,
-      #6f380d30 93%,
-      #fff0c6 98%
-    ),
-    linear-gradient(
-      179deg,
-      transparent 48%,
-      #57320e18 49.8%,
-      #fffbe34f 50%,
-      transparent 52%
-    ),
-    linear-gradient(
-      87deg,
-      transparent 49%,
-      #4b301121 50%,
-      #fff6da59 50.3%,
-      transparent 52%
-    ),
-    linear-gradient(var(--tint, #e8bc703b) 0 0),
-    var(--stock) 45% 30% / 38rem;
-  clip-path: polygon(
-    0.8% 1%,
-    28% 0,
-    51% 1%,
-    93% 0,
-    99.8% 0.6%,
-    99.4% 20%,
-    100% 60%,
-    99.2% 86%,
-    100% 95%,
-    96% 99.6%,
-    80% 99%,
-    73% 100%,
-    68% 99.4%,
-    52% 100%,
-    32% 99%,
-    24% 99.8%,
-    17% 99%,
-    13% 99.7%,
-    10% 98%,
-    9% 99.5%,
-    0 99.8%,
-    0.6% 78%,
-    0 48%,
-    0.9% 31%,
-    0.1% 20%
-  );
+  inset: -1.2% -2%;
+  pointer-events: none;
+  background: var(--sheets) var(--sheet-side, left) center / 200% 100% no-repeat;
 }
-.kn-paper::after,
-.kn-clippings i::after {
+
+.kn-paper,
+.kn-clippings i {
+  filter: drop-shadow(1px 2px 1px #140801b0) drop-shadow(5px 10px 7px #130803bf);
+}
+.kn-paper > :first-child::after,
+.kn-clippings i::after,
+.kn-cork tbody td:first-child::before {
   content: "";
   position: absolute;
-  width: 1.1rem;
-  height: 1.1rem;
+  width: 1.13rem;
+  height: 1.13rem;
   left: var(--tack, 50%);
-  top: 0.42rem;
+  top: 0.52rem;
   transform: translateX(-50%);
   border-radius: 50%;
   background: var(--pin);
-  box-shadow:
-    0 2px 1px #5c3527,
-    3px 5px 4px #2b150a82;
-}
-.kn-paper,
-.kn-clippings i {
-  filter: drop-shadow(2px 3px 1px #1a090677) drop-shadow(4px 9px 6px #160a04a6);
+  box-shadow: var(--pin-shadow);
 }
 .kn-notice {
   container-type: inline-size;
   transform: rotate(-2.3deg);
-  padding: 2.4rem 8% 1.15rem;
-  --tint: #bd731d53;
+  padding: 2.4rem 8% 1.6rem;
   text-align: center;
   align-self: start;
 }
@@ -223,9 +227,38 @@
   aspect-ratio: 1.32;
   background: center 64% / 170% url("../assets/riverside.webp");
   background-position-x: 12%;
-  filter: grayscale(1) sepia(0.45) contrast(1.15);
-  mix-blend-mode: multiply;
-  border: 3px solid;
+  position: relative;
+  margin: 0.9rem 0 0;
+  filter: grayscale(1) sepia(0.58) contrast(0.97) brightness(0.93);
+  border: 0.42rem solid #fff0d4;
+  border-bottom-width: 0.9rem;
+  transform: rotate(1.35deg);
+  box-shadow:
+    1px 2px 1px #321c0cc9,
+    2px 5px 6px #21100680;
+}
+.kn-print::after {
+  content: "";
+  position: absolute;
+  width: 39%;
+  height: 1.5rem;
+  left: 31%;
+  top: -1.2rem;
+  background: #dfc28a99;
+  border-bottom: 1px solid #95602f47;
+  transform: rotate(-3.5deg);
+  clip-path: polygon(
+    0 4%,
+    99% 0,
+    97% 24%,
+    100% 43%,
+    98% 66%,
+    99% 100%,
+    0 96%,
+    2% 68%,
+    0 41%,
+    2% 29%
+  );
 }
 .kn-standings .kn-print {
   background: center center/cover url("../assets/midnight.webp");
@@ -281,7 +314,7 @@
 }
 .kn-clippings {
   position: absolute;
-  inset: 0;
+  inset: var(--rim);
   overflow: hidden;
   z-index: -1;
   pointer-events: none;
@@ -298,10 +331,10 @@
   filter: drop-shadow(0 2px 1px #200d06bd);
 }
 .kn-clippings i {
-  background: #d6b789;
+  background: var(--sheets) left center / 200% 100% no-repeat;
   position: absolute;
   width: 19%;
-  padding: 0.6% 0.6% 1.6%;
+  padding: 1% 1.1% 1.8%;
   transform: rotate(var(--tilt));
   transform-origin: top center;
 }
@@ -314,7 +347,7 @@
   mix-blend-mode: multiply;
 }
 .kn-clippings i::after {
-  top: -0.2rem;
+  top: 0.3rem;
 }
 .kn-street {
   left: 6%;
@@ -349,50 +382,28 @@
   align-items: start;
 }
 .kn-poster {
-  padding: 2.35rem 1.45rem 1.4rem;
+  --sheet-side: right;
+  padding: 2.35rem 13% 1.7rem;
   transform: rotate(1.4deg);
   --tack: 44%;
 }
 .kn-poster:nth-child(2n) {
   transform: rotate(-1deg);
   --tack: 58%;
-  --tint: #92622a20;
+  --sheet-side: left;
+  padding-inline: 10%;
 }
 .kn-poster:nth-child(3n) {
   transform: rotate(-1.8deg);
   --tack: 37%;
-  --tint: #e6bd6850;
 }
 .kn-poster:nth-child(4n) {
   transform: rotate(0.8deg);
 }
-.kn-poster:nth-child(2n)::before {
-  transform: scaleX(-1);
-  background-position: 60%;
-}
 .kn-poster:nth-child(3n)::before {
   transform: rotate(180deg);
 }
-.kn-poster:nth-child(4n)::before {
-  clip-path: polygon(
-    0 1%,
-    55% 0.6%,
-    99.4% 0,
-    100% 74%,
-    99.3% 98%,
-    75% 100%,
-    40% 98%,
-    10% 99%,
-    0.3% 96%,
-    1% 32%
-  );
-}
-.kn-clippings i:nth-child(odd) {
-  clip-path: polygon(0 1%, 99% 0, 100% 97%, 35% 99%, 4% 100%, 0 95%);
-}
-.kn-clippings i:nth-child(even) {
-  clip-path: polygon(1% 0, 94% 1%, 99% 0, 100% 88%, 97% 99%, 48% 98%, 0 100%);
-}
+
 .kn-public-panel .kn-notice h1[tabindex="-1"] {
   scroll-margin-top: 20rem;
 }
@@ -449,7 +460,8 @@
 .kn-appeals {
   max-width: 48rem;
   margin: 2rem auto 0;
-  padding: 2rem 6% 1.6rem;
+  --sheet-side: right;
+  padding: 2rem min(13%, 6.25rem) 1.6rem;
   display: grid;
   gap: 0.5rem;
 }
@@ -474,32 +486,54 @@
   color-scheme: light;
 }
 .kn-cork .kn-snapshot {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 0.25rem 0.5rem;
-  color: #fff1ca;
-  margin: 0 0 0.5rem;
-  text-shadow: 0 2px 3px #100300;
+  margin: 0 0 -0.5rem 0.36rem;
+  padding: 0.62rem 2.1rem 0.44rem;
+  background: var(--strips) var(--wrinkled) no-repeat;
+  filter: drop-shadow(2px 4px 3px #140804af);
+  transform: rotate(-0.5deg);
+  font: 0.92rem/1.36 var(--type);
+}
+.kn-cork .kn-snapshot::before,
+.kn-cork .kn-snapshot::after {
+  content: "";
+  position: absolute;
+  width: 0.92rem;
+  height: 3px;
+  left: 0.55rem;
+  top: 46%;
+  background: linear-gradient(#fff3bf, #675744 60%, #2e170e);
+  border-inline: 2px solid #554032;
+  box-shadow: 0 1px 1px #654827;
+  transform: rotate(-18deg);
+}
+.kn-cork .kn-snapshot::after {
+  left: auto;
+  right: 0.55rem;
+  transform: rotate(17deg);
 }
 .kn-cork .kn-state {
-  background: none;
-  color: inherit;
+  font: 1.15rem/1.35 var(--type);
+  color: #3b1c0e;
   padding: 0;
+  background: transparent;
   margin-right: auto;
-  font: 600 1.65rem var(--book);
+}
+.kn-cork .kn-snapshot:not(:has(span)) {
+  width: fit-content;
 }
 .kn-cork:not(:has(table)) .kn-snapshot {
-  margin: 2rem auto 0;
-  justify-content: center;
-}
-.kn-cork:not(:has(table)) .kn-state {
-  margin: 0;
+  margin: 1.8rem auto 0;
 }
 .kn-cork table {
   width: 100%;
   border-collapse: separate;
-  border-spacing: 0 0.55rem;
+  border-spacing: 0 0.94rem;
   color: var(--print);
   font: 1.1rem/1.2 var(--type);
 }
@@ -518,65 +552,152 @@
 }
 .kn-cork tr > :first-child {
   width: 1%;
-  padding-left: 2.6rem;
+  padding-left: max(2.85rem, 3.5% + 1rem);
   text-align: center;
   white-space: nowrap;
 }
 .kn-cork tr > :last-child {
   text-align: right;
   white-space: nowrap;
-  padding-right: 1.6rem;
+  padding-right: max(2.2rem, 6.5%);
+}
+.kn-cork thead tr {
+  background: linear-gradient(
+    0deg,
+    #160c07,
+    #422215 13%,
+    #27150c 50%,
+    #482716 93%,
+    #0f0805
+  );
+  box-shadow:
+    inset 0 1px #bc8a53,
+    inset 0 -1px #966037,
+    1px 3px 1px #140a07,
+    2px 6px 5px #0b0602ad;
 }
 .kn-cork thead th {
-  font:
-    600 1rem "Hanken Grotesk",
-    sans-serif;
-  color: #fff1ca;
-  text-shadow: 0 1px 3px #000;
-  padding-block: 0.15rem;
+  position: relative;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  font: 1rem/1.2 var(--type);
+  text-shadow: 0 1px #130600;
+  color: #f5d194;
+  padding-block: 0.73rem 0.43rem;
 }
+.kn-cork thead th:first-child::before,
+.kn-cork thead th:last-child::after {
+  content: "";
+  position: absolute;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  top: calc(50% - 0.3rem);
+  background: linear-gradient(
+      45deg,
+      transparent 41%,
+      #28180d 45% 54%,
+      #f8d59c 59%,
+      transparent 65%
+    ),
+    radial-gradient(circle at 30% 25%, #ffdb99, #8b5829 61%, #55391c 80%);
+  box-shadow:
+    0 0 0 1px #0c0604,
+    0 1px 1px #d6af77;
+  left: 0.82rem;
+}
+.kn-cork thead th:last-child::after {
+  left: auto;
+  right: 0.68rem;
+  transform: rotate(72deg);
+}
+.kn-cork tbody td:last-child {
+  font-size: 1.21rem;
+}
+/* Keep the table's real column widths, but lay one continuous strip behind
+   the cells. Use the end cells for absolute layers because a pseudo-element
+   directly on a row would create an extra table column. */
 .kn-cork tbody tr {
-  background:
-    linear-gradient(92deg, #9e602343, transparent 22% 96%, #69351333),
-    var(--stock) center/34rem,
-    #eddbaf;
-  box-shadow: 1px 4px 4px #160803aa;
-  transform: rotate(-0.32deg);
+  position: relative;
+  isolation: isolate;
+  transform-origin: 1.3rem center;
+  transform: rotate(-0.38deg);
+  /* Sprite windows in notice-strips.webp, in pixels from the top of 1024:
+     60–250, 267–439, 448–630, 643–823 and 819–997. */
+  --strip: center 7.19% / 100% 538.95%;
 }
+
+.kn-cork tbody tr:nth-child(5n + 2) {
+  --strip: var(--wrinkled);
+}
+
+.kn-cork tbody tr:nth-child(5n + 3) {
+  --strip: center 53.21% / 100% 562.64%;
+}
+
+.kn-cork tbody tr:nth-child(5n + 4) {
+  --strip: center 76.18% / 100% 568.89%;
+}
+
+.kn-cork tbody tr:nth-child(5n) {
+  --strip: center 96.81% / 100% 575.28%;
+  --shift: -2px;
+  transform: rotate(0.47deg);
+}
+
 .kn-cork tbody tr:nth-child(2n) {
-  background-position: 0 70%;
-  transform: rotate(0.2deg);
+  transform: rotate(0.24deg) translateX(0.35rem);
+  --shift: 3px;
 }
+
 .kn-cork tbody tr:nth-child(3n) {
-  transform: rotate(-0.1deg);
+  transform: rotate(-0.11deg) translateX(-0.25rem);
 }
+
+/* Close to the cork at the tack, lifted slightly at the free end. */
+.kn-cork tbody td:last-child::after,
+.kn-cork tbody td:first-child::after {
+  content: "";
+  position: absolute;
+  inset: -10% -1%;
+  background: var(--strips) var(--strip) no-repeat;
+  pointer-events: none;
+}
+
+.kn-cork tbody td:last-child::after {
+  z-index: -2;
+  transform-origin: 1.3rem center;
+  transform: translate(2px, 3px) rotate(0.42deg);
+  filter: brightness(0) blur(3px);
+  opacity: 0.8;
+}
+
+.kn-cork tbody td:first-child::after {
+  z-index: -1;
+  filter: drop-shadow(1px 2px 1px #160903ac) brightness(var(--light, 1));
+}
+
 .kn-cork tbody tr:hover {
-  background-color: #fff5cd;
-  background-blend-mode: normal, soft-light;
+  --light: 1.06;
 }
+
 .kn-cork tbody th {
   font: 600 clamp(1.2rem, 1.8vw, 1.75rem) / 1.2 var(--book);
   overflow-wrap: anywhere;
 }
 .kn-cork tbody td:first-child {
-  position: relative;
   color: var(--rust);
   font-weight: 600;
 }
 .kn-cork tbody td:first-child::before {
-  content: "";
-  width: 0.78rem;
-  height: 0.78rem;
-  position: absolute;
-  left: 1rem;
-  top: calc(50% - 0.45rem);
-  border-radius: 50%;
-  background: var(--pin);
-  box-shadow: 1px 2px 2px #53220f97;
+  width: 0.92rem;
+  height: 0.92rem;
+  left: max(1.25rem, 3.5%);
+  top: calc(50% - 0.6rem + var(--shift, 0px));
 }
 @media (max-width: 1000px) {
   .kn-cork {
-    padding: 1.65rem;
+    --gutter: 1.65rem;
     gap: 1.5rem;
   }
   .kn-cork :is(th, td) {
@@ -586,13 +707,22 @@
     padding-inline: 6%;
   }
   .kn-cork tr > :last-child {
-    padding-right: 0.7rem;
+    padding-right: 1.6rem;
+  }
+  .kn-cork .kn-state {
+    margin-right: 0;
+  }
+  .kn-cork thead th {
+    font-size: 0.92rem;
+  }
+  .kn-cork tbody td:last-child {
+    font-size: 1rem;
   }
 }
 @media (max-width: 767px) {
   .kn-cork {
     grid-template-columns: 100%;
-    padding: 1.2rem;
+    --gutter: 1.2rem;
     min-height: 0;
   }
   .kn-clippings {
@@ -603,10 +733,18 @@
     width: min(100%, 20rem);
     transform: rotate(-1deg);
   }
+  .kn-cork tbody tr:nth-child(n) {
+    transform: none;
+  }
   .kn-cork tr > :first-child {
     padding-left: 0.5rem;
   }
-  .kn-cork tbody td:first-child::before {
+  .kn-cork tr > :last-child {
+    padding-right: 0.6rem;
+  }
+  .kn-cork tbody td:first-child::before,
+  .kn-cork thead th:first-child::before,
+  .kn-cork thead th:last-child::after {
     display: none;
   }
   .kn-cork table {
