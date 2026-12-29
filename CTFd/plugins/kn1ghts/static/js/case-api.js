@@ -1,8 +1,12 @@
-export async function caseRequest(
+export function caseRequest(path, options) {
+  return apiRequest("kn1ghts/" + path, options);
+}
+
+export async function apiRequest(
   path,
   { signal, body, nonce, method = body ? "POST" : "GET", urlRoot = "" } = {},
 ) {
-  const response = await fetch(urlRoot + "/api/v1/kn1ghts/" + path, {
+  const response = await fetch(urlRoot + "/api/v1/" + path, {
     method,
     body: body ? JSON.stringify(body) : undefined,
     headers: {
@@ -29,4 +33,35 @@ export async function caseRequest(
     });
   }
   return payload.data;
+}
+
+export function failureLabel(error) {
+  if (error.code === "event_closed")
+    return "The competition has ended. Submissions are closed.";
+  if (error.code === "event_upcoming")
+    return "Submissions open when the competition begins.";
+  if (error.status === 401)
+    return "Your session expired. Sign in again to continue.";
+  if (error.status === 404) return "This stage is unavailable.";
+  if (error.status === 423 || error.outcome === "restricted") {
+    const until = Date.parse(error.until);
+    return Number.isFinite(until)
+      ? "Submissions are restricted until " +
+          new Intl.DateTimeFormat("en-IN", {
+            timeZone: "Asia/Kolkata",
+            dateStyle: "medium",
+            timeStyle: "short",
+          }).format(until) +
+          " IST."
+      : "Submissions are restricted.";
+  }
+  if (error.status === 429 || error.outcome === "ratelimited") {
+    const after = Number(error.retryAfter);
+    return Number.isSafeInteger(after) && after > 0
+      ? "Submission limit reached. Try again in " + after + " seconds."
+      : "Submission limit reached.";
+  }
+  if (error.status === 403)
+    return "This action is unavailable for your session.";
+  return "The agency service could not confirm the request.";
 }

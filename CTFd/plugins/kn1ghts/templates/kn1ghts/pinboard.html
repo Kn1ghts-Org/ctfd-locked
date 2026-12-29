@@ -1,0 +1,16 @@
+{% macro pinboard(ranking=false) %}
+<div class="kn-cork" {% if ranking %}data-standings-table{% else %}data-wanted-posters{% endif %}>
+  <header class="kn-notice kn-paper">
+    <h1 tabindex="-1" {% if not ranking %}aria-label="Wanted board"{% endif %}>{{ "Standings" if ranking else "Wanted" }}</h1>
+    <div class="kn-print" aria-hidden="true"></div>
+    <p role="status" tabindex="-1"></p>
+  </header>
+  <div class="kn-clippings" aria-hidden="true">
+    <i class="kn-street"></i><i class="kn-map"></i>
+    <i class="kn-car"></i><i class="kn-prints"></i>
+    <svg viewBox="0 0 1000 600" preserveAspectRatio="none" fill="none">
+      <path d="M155 98 223 323 760 113 837 357 155 98M223 323 837 357"/>
+    </svg>
+  </div>
+</div>
+{% endmacro %}

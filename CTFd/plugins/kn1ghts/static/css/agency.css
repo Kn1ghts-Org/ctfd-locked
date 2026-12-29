@@ -72,7 +72,6 @@ h2 {
   font: inherit;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--feedback);
 }
 .action:hover {
   background: var(--panel);

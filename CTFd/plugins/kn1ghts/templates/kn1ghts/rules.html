@@ -3,15 +3,6 @@
     <h1 id="briefing-heading" data-briefing-heading tabindex="-1">Agency briefing</h1>
     <p data-briefing-status role="status">Checking your agency access…</p>
 
-    <section class="badge-entry" data-badge-entry tabindex="-1" hidden>
-      <div class="badge-reader" aria-hidden="true">
-        <span data-badge-scan></span>
-        <img src="{{ url_for('kn1ghts.static', filename='assets/badge.svg') }}" alt="" width="112" height="112" />
-      </div>
-      <div class="agency-door" aria-hidden="true"><span data-agency-door></span><span data-agency-door></span></div>
-      <p data-badge-status role="status"></p>
-    </section>
-
     <section class="director-briefing" data-director hidden>
       {{ stage('intro') }}
       <div class="scene-bar">

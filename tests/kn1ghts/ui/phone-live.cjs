@@ -77,6 +77,8 @@ async function roster(page, count) {
 
 async function checkDirectory(page) {
   const tabs = phone(page).getByRole("tab");
+  const handset = page.locator(".touchscreen");
+  const top = await tabs.first().evaluate((el) => el.offsetTop);
   await page.route("**" + api + "/teams", (route) => route.abort(), {
     times: 1,
   });
@@ -88,6 +90,7 @@ async function checkDirectory(page) {
   await directory
     .getByText("The team directory could not be loaded.")
     .waitFor();
+  await handset.locator('[data-app="teams"][aria-current="true"]').waitFor();
   await directory.getByRole("button", { name: "Retry" }).click();
   const rows = directory.locator(".phone-directory li");
   const first = await json(page, api + "/teams");
@@ -106,6 +109,9 @@ async function checkDirectory(page) {
     await rows.locator("strong").allTextContents(),
     [...first.items, ...second.items].map((item) => item.name),
   );
+  assert.equal(await tabs.first().evaluate((el) => el.offsetTop), top);
+  await handset.locator('[data-app="team"]').click();
+  assert.equal(await tabs.first().getAttribute("aria-selected"), "true");
   await tabs.nth(1).focus();
   await page.keyboard.press("End");
   await page.keyboard.press("Enter");
@@ -243,7 +249,10 @@ async function timingAndPagination(staff, agent, nonce) {
   const publishedAt = new Date(now + 6500);
   const expiresAt = new Date(now + 12500);
   const istInput = (date) =>
-    new Date(date.getTime() + 330 * 60000).toISOString().slice(0, 19);
+    new Date(date.getTime() + 330 * 60000)
+      .toISOString()
+      .slice(0, 19)
+      .replace(/:00$/, "");
   const console = staff.locator("[data-announcement-console]");
   await console.getByRole("button", { name: "New announcement" }).click();
   await console.getByLabel("Title").fill(title);

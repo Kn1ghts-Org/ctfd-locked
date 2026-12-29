@@ -125,9 +125,7 @@ async function main() {
         "/login",
       );
       assert.equal(
-        await page
-          .getByRole("link", { name: "Join recruitment" })
-          .getAttribute("href"),
+        await page.getByRole("link", { name: "Register" }).getAttribute("href"),
         "/register",
       );
       assert(
@@ -186,9 +184,7 @@ async function main() {
       fixture.next = {};
       breakArt = true;
       await page.reload();
-      assert(
-        await page.getByRole("link", { name: "Join recruitment" }).isVisible(),
-      );
+      assert(await page.getByRole("link", { name: "Register" }).isVisible());
       assert(await page.getByRole("link", { name: "Sign in" }).isVisible());
       breakArt = false;
       // Give the background a clean load after the failed-media check.
@@ -234,6 +230,7 @@ async function main() {
       await expectView("office", 3);
       const motion = page.getByRole("button", { name: "Room animations" });
       if (width >= 768) {
+        assert.equal(await motion.getAttribute("aria-pressed"), "true");
         await motion.click();
         assert.equal(await motion.getAttribute("aria-pressed"), "false");
         await page.reload();
@@ -361,7 +358,15 @@ async function main() {
           await screen.waitFor();
           assert.equal(await screen.locator("[data-app]").count(), 6);
           await screen.getByRole("button", { name: "Profile" }).click();
-          await screen.getByRole("link", { name: "Sign in" }).waitFor();
+          await screen.getByText("Private channel").waitFor();
+          await page
+            .locator("#phone")
+            .getByText("Sign in to see your profile and score.")
+            .waitFor();
+          await page
+            .locator("#phone")
+            .getByRole("link", { name: "Sign in" })
+            .waitFor();
           await screen.getByRole("button", { name: "Back" }).click();
           await screen.getByRole("button", { name: "Leaderboard" }).waitFor();
         }

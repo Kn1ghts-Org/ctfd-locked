@@ -18,15 +18,33 @@
   font-weight: 100 900;
   font-display: swap;
 }
+@font-face {
+  font-family: "Big Shoulders";
+  src: url("../assets/fonts/big-shoulders-display-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Special Elite";
+  src: url("../assets/fonts/special-elite-latin-400-normal.woff2")
+    format("woff2");
+  font-display: swap;
+}
 .agency {
-  --bg: #0b0c0a;
-  --panel: #272720;
-  --inset: #171814;
-  --line: #474439;
-  --ink: #f2eadd;
-  --muted: #c3beb0;
-  --brass: #d8b985;
-  --rim: #8a7652;
+  --display: "Big Shoulders", Impact, sans-serif;
+  --typewriter: "Special Elite", var(--mono);
+  --bg: #0b1012;
+  --inset: #11191c;
+  --panel: #1b282c;
+  --line: #344144;
+  --ink: #faf4e6;
+  --muted: #b2bfbc;
+  --brass: #ffbf63;
+  --rim: #7d765f;
+  --seal: #ff6546;
+  --success: #86d6b1;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --title: Newsreader, Georgia, serif;
   --serif: var(--title);
   --sans: "Hanken Grotesk", system-ui, sans-serif;
@@ -44,19 +62,12 @@
 }
 .agency :is(h1, h2, h3)[tabindex="-1"]:focus-visible {
   outline: none;
-  text-decoration: underline;
-  text-decoration-color: var(--rim);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.15em;
+  scroll-margin-block: 6rem;
 }
 .agency .action {
   border-radius: 1px;
   border-color: var(--rim);
   font-weight: 500;
-  transition:
-    background-color 150ms,
-    border-color 150ms,
-    color 150ms;
 }
 .agency .action:hover {
   color: var(--brass);
@@ -98,7 +109,6 @@
   font: 500 0.96rem/1.25 var(--sans);
   text-decoration: none;
   cursor: pointer;
-  transition: color 150ms;
 }
 .tool:enabled:hover,
 a.tool:hover,
@@ -112,11 +122,9 @@ a.tool:hover,
 :is([data-fullscreen], [data-ambience])[aria-pressed="true"] .icon:first-child {
   display: none;
 }
-@keyframes arrive {
-  from {
-    opacity: 0.45;
-    transform: translateY(5px);
-  }
+/* A direct room link should never flash the title while the modules load. */
+main:has([data-room-shell] [data-room-view]:target) .landing {
+  display: none;
 }
 .landing {
   background: var(--bg);
@@ -125,7 +133,7 @@ a.tool:hover,
   position: relative;
   z-index: 1;
   margin-inline: auto;
-  width: min(105rem, 100% - var(--gap) * 2.88);
+  width: min(138rem, 100% - var(--gap) * 2.88);
   display: grid;
   grid-template-rows: auto 1fr auto;
   grid-template-columns: minmax(0, 1fr);
@@ -147,7 +155,7 @@ a.tool:hover,
   gap: 0.8rem;
 }
 .countdown {
-  font: 500 1.22rem/1.38 var(--sans);
+  font: 600 1.3rem/1.38 var(--mono);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.035em;
 }
@@ -170,99 +178,79 @@ a.tool:hover,
   margin-right: 1rem;
 }
 .recruitment {
-  position: relative;
-  padding: 2.2rem 0 3rem;
-  width: 48vw;
-  max-width: 54rem;
-  animation: arrive 320ms ease-out;
+  padding-block: 2rem;
+  width: 44vw;
+  max-width: 52rem;
 }
 .nameplate {
   display: inline-block;
-  color: var(--ink);
-  font: 410 min(8.55vw, 14svh, 10rem)/1 var(--title);
-  letter-spacing: 0.005em;
+  margin-left: -0.026em;
+  font: 840 min(12.4vw, 20svh, 17.75rem) / 1 var(--display);
+  letter-spacing: -0.035em;
+  color: #f2dfb9;
 }
-.one {
-  color: var(--brass);
+@supports (background-clip: text) {
+  .nameplate {
+    background: #f2dfb9 url("../assets/stationery.webp") center / 110% auto;
+    background-clip: text;
+    color: transparent;
+  }
 }
 .recruitment small {
-  display: flex;
-  align-items: center;
-  gap: 1em;
-  margin: 0.35rem 0 clamp(1.6rem, 5.6svh, 5rem) 0.35rem;
-  font: 550 clamp(0.76rem, 1.05vw, 1.16rem)/1.2 var(--sans);
-  letter-spacing: 0.34em;
+  display: block;
+  margin: 0.6rem 0 clamp(1.2rem, 5svh, 4rem);
+  font: clamp(0.91rem, 1.15vw, 1.4rem) / 1.4 var(--typewriter);
+  color: #dfc89f;
+  letter-spacing: 0.26em;
   text-transform: uppercase;
-  color: var(--brass);
-}
-.recruitment small::before {
-  content: "";
-  width: 2.8em;
-  height: 1px;
-  background: var(--rim);
 }
 .choices {
   display: grid;
   justify-items: start;
-  gap: clamp(0.25rem, 0.86svh, 1rem);
 }
 .choice {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  position: relative;
-  margin-left: 0.28rem;
-  padding: 0.4em 0 0.2em;
-  min-height: clamp(44px, 5.8svh, 66px);
-  border: 0;
+  gap: 0.75em;
+  padding: 0.23em 0;
+  min-height: 44px;
+  border: none;
   background: transparent;
-  color: #dfd8cb;
-  font: 400 clamp(1.44rem, 2.05vw, 2.32rem)/1.25 var(--title);
-  text-align: left;
+  color: #e4dac5;
+  font: 470 clamp(1.4rem, 2.1vw, 3rem) / 1.2 var(--serif);
   text-decoration: none;
-  transition:
-    transform 180ms,
-    color 160ms;
   cursor: pointer;
+  text-align: start;
 }
 .choice::before {
   content: "";
-  position: absolute;
-  right: calc(100% + 1rem);
-  width: 1.3rem;
-  height: 1px;
-  background: var(--brass);
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 180ms;
-  top: 50%;
+  width: 0.8em;
+  height: 0.54em;
+  flex: none;
+  background:
+    linear-gradient(34deg, transparent 47%, #471e18 48% 54%, transparent 55%)
+      left / 51% 100% no-repeat,
+    linear-gradient(-34deg, transparent 47%, #471e18 48% 54%, transparent 55%)
+      right / 51% 100% no-repeat,
+    #ec5036;
+  opacity: 0;
+  transform: translate(-0.2em, -0.08em);
 }
-.choices:not(:has(:hover, :focus-visible)) .choice:first-child,
-.choice:hover,
-.choice:focus-visible {
-  color: var(--brass);
+.choice:is(:hover, :focus-visible),
+.choices:not(:has(.choice:hover, .choice:focus-visible)) .choice:first-child {
+  color: #ffce80;
 }
-.choices:not(:has(:hover, :focus-visible)) .choice:first-child::before,
-.choice:hover::before,
-.choice:focus-visible::before {
-  transform: scaleX(1);
-}
-.choice:hover,
-.choice:focus-visible {
-  transform: translateX(7px);
-}
-.choice:active {
-  transform: translateX(2px);
-}
-.choice:focus-visible {
-  outline-offset: 5px;
+.choice:is(:hover, :focus-visible)::before,
+.choices:not(:has(.choice:hover, .choice:focus-visible))
+  .choice:first-child::before {
+  opacity: 1;
+  transform: translate(0, -0.08em) rotate(-7deg);
 }
 .dialogue {
   position: relative;
   width: 100%;
   max-width: 100rem;
   margin-inline: auto;
-  animation: arrive 280ms ease-out;
 }
 .speaker {
   display: flex;
@@ -270,7 +258,7 @@ a.tool:hover,
   gap: 1.2rem;
   margin-bottom: 0.9rem;
   color: var(--brass);
-  font: 600 clamp(0.78rem, 1vw, 1rem)/1.45 var(--sans);
+  font: 600 clamp(0.78rem, 1vw, 1rem) / 1.45 var(--sans);
   text-transform: uppercase;
   letter-spacing: 0.22em;
 }
@@ -278,10 +266,10 @@ a.tool:hover,
   content: "";
   height: 1px;
   flex: 1;
-  background: linear-gradient(90deg, #c5a67585, #c5a67523);
+  background: #faf4e645;
 }
 .spoken {
-  font: 400 clamp(1.36rem, 1.88vw, 2.02rem)/1.48 var(--serif);
+  font: 400 clamp(1.36rem, 1.88vw, 2.02rem) / 1.48 var(--serif);
   text-wrap: pretty;
 }
 [data-line] {
@@ -305,11 +293,50 @@ a.tool:hover,
   text-transform: uppercase;
   gap: 0.4rem;
 }
-.advance .icon {
-  transition: transform 150ms;
+.landing .dialogue {
+  margin: 0;
+  max-width: min(42vw, 50rem);
 }
-.advance:hover .icon {
-  transform: translateX(3px);
+.landing .speaker {
+  display: block;
+  margin-bottom: 0.45rem;
+  color: #d0ad77;
+  font: clamp(1rem, 1vw, 1.25rem) / 1.3 var(--typewriter);
+  letter-spacing: 0.1em;
+  text-transform: none;
+}
+.landing .spoken {
+  font: italic 420 clamp(1.12rem, 1.47vw, 2rem) / 1.32 var(--serif);
+  min-height: 2.64em;
+  color: #f5ead3;
+}
+.landing .playback {
+  justify-content: flex-start;
+  margin-top: 0.2rem;
+}
+@media (min-width: 1700px) {
+  .landing :is(.tool, .briefing time) {
+    font-size: clamp(1rem, 0.94vw, 1.25rem);
+  }
+  .landing .countdown {
+    font-size: clamp(1.35rem, 1.34vw, 1.85rem);
+  }
+}
+.landing .tools {
+  color: var(--ink);
+  text-shadow: 0 1px 3px #000;
+  filter: drop-shadow(0 1px 2px #000);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .choice,
+  .tool {
+    transition: color 100ms ease;
+  }
+  .choice::before {
+    transition:
+      opacity 90ms,
+      transform 130ms ease-out;
+  }
 }
 .landing[data-art-only] > :not(.restore, .stage) {
   visibility: hidden;
@@ -393,24 +420,23 @@ a.tool:hover,
     width: calc(100% - 3rem);
     padding-block: 1.5rem;
   }
-  .recruitment small {
-    margin-left: 0;
-  }
   .rankings {
     margin: 0;
   }
   .recruitment {
     width: 100%;
+    align-self: end;
+    padding: min(37svh, 82vw) 0 1rem;
   }
   .nameplate {
-    font-size: min(16vw, 6.5rem);
+    font-size: min(20.4vw, 7.8rem);
   }
-  .choice {
-    font-size: 1.25rem;
-    margin-left: 0;
+  .recruitment small {
+    margin: 0.45rem 0 1.5rem;
   }
-  .choice::before {
-    display: none;
+  .choices {
+    width: 100%;
+    max-width: none;
   }
   .countdown {
     font-size: 1rem;

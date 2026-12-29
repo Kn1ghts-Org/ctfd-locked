@@ -6,6 +6,9 @@
       <h1>
         {% trans %}Challenges{% endtrans %}
       </h1>
+      {% if kn1ghts_enabled %}
+        <a href="{{ url_for('kn1ghts.index', _anchor='mode') }}" class="kn-mode">Display mode</a>
+      {% endif %}
     </div>
   </div>
 
@@ -35,6 +38,9 @@
       </div>
 
       <div x-show="loaded">
+        {% if kn1ghts_enabled %}
+          <p x-show="!challenges.length" role="status">No challenges are available yet.</p>
+        {% endif %}
         <template x-for="(category, idx) in getCategories()" :key="idx">
           <div class="pt-5">
             <div class="category-header mb-3">
@@ -55,6 +61,9 @@
                     >
 
                       <div class="challenge-inner my-3">
+                        {% if kn1ghts_enabled %}
+                          <span class="kn-state" x-text="c.solved_by_me ? 'Solved' : 'Open'"></span>
+                        {% endif %}
                         <p x-text="c.name"></p>
                         <span x-text="c.value"></span>
                       </div>
@@ -71,5 +80,8 @@
 {% endblock %}
 
 {% block scripts %}
+  {% if kn1ghts_enabled and not is_admin() %}
+    <script type="module" src="{{ url_for('kn1ghts.static', filename='js/native-attempt.js') }}"></script>
+  {% endif %}
   {{ Assets.js("assets/js/challenges.js") }}
 {% endblock %}

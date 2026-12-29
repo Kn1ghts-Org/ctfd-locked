@@ -18,6 +18,7 @@ api.register_blueprint(author_api)
 def load(app):
     if configure(app):
         app.config["KN1GHTS_EVENT_ENABLED"] = True
+        app.jinja_env.globals["kn1ghts_enabled"] = True
         upgrade(plugin_name="kn1ghts")
         if (
             db.engine.dialect.name == "sqlite"

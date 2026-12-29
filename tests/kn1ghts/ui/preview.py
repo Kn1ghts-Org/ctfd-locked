@@ -2,7 +2,7 @@
 
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -49,14 +49,15 @@ def render(*, demo=False):
 
 
 def mock_bootstrap():
+    now = datetime.now(timezone.utc)
     return {
         "success": True,
         "data": {
             "event": {
                 "name": "KN1GHTS synthetic preview",
-                "start_at": "2026-12-27T03:30:00Z",
+                "start_at": (now + timedelta(days=1)).isoformat(),
                 "end_at": None,
-                "server_now": datetime.now(timezone.utc).isoformat(),
+                "server_now": now.isoformat(),
                 "state": "upcoming",
             },
         },
@@ -81,12 +82,36 @@ class Preview(SimpleHTTPRequestHandler):
             self.send_content(render(), "text/html")
         elif path == "/kn1ghts/demo/":
             self.send_content(render(demo=True), "text/html")
+        elif path in ("/concepts/", "/concepts/study.css", "/concepts/study.js"):
+            name = path.removeprefix("/concepts/") or "index.html"
+            study = ROOT.parents[2] / "design-explorations" / name
+            text = study.read_text(encoding="utf-8")
+            # The standalone studies use relative paths when opened from disk.
+            text = text.replace("../CTFd/plugins/kn1ghts/static/", STATIC_URL + "/")
+            self.send_content(text, self.guess_type(str(study)))
         elif path in ("/demo.css", "/demo.js"):
             fixture = Path(__file__).with_name(path[1:])
             mime = "text/css" if path.endswith(".css") else "application/javascript"
             self.send_content(fixture.read_text(encoding="utf-8"), mime)
         elif path == "/api/v1/kn1ghts/bootstrap":
             self.send_content(json.dumps(mock_bootstrap()), "application/json")
+        elif path == "/api/v1/kn1ghts/standings":
+            self.send_content(
+                json.dumps(
+                    {
+                        "success": True,
+                        "data": {"state": "live", "items": [], "next_cursor": None},
+                    }
+                ),
+                "application/json",
+            )
+        elif path == "/api/v1/kn1ghts/wanted":
+            self.send_content(
+                json.dumps(
+                    {"success": True, "data": {"items": [], "next_cursor": None}}
+                ),
+                "application/json",
+            )
         elif path.startswith(STATIC_URL + "/"):
             self.path = path.removeprefix(STATIC_URL)
             super().do_GET()

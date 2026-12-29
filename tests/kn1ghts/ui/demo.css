@@ -35,8 +35,8 @@
   float: right;
   width: clamp(120px, 14vw, 185px);
   aspect-ratio: 1.43;
-  background: #342717 url("/kn1ghts/static/assets/wanted.webp")
-    var(--photo-pos) / var(--photo-width) auto no-repeat;
+  background: #342717 url("/kn1ghts/static/assets/wanted.webp") var(--photo-pos) /
+    var(--photo-width) auto no-repeat;
   border: 7px solid #f3e7d1;
   border-bottom-width: 18px;
   box-shadow: 0 2px 5px #22110180;
@@ -92,38 +92,6 @@
   --photo-pos: 11.41% 59%;
   --photo-width: 1860%;
 }
-#missions .challenge-panel {
-  position: relative;
-  margin-block-start: 1.45rem;
-  border: 1px solid #94704b;
-  background: #ead5a37d;
-  padding: 1.5rem;
-}
-#missions .challenge-panel [data-stage-title] {
-  font: 700 clamp(1.8rem, 2.9vw, 2.8rem) / 1.1 var(--serif);
-  margin-top: 0;
-  margin-bottom: 0.2em;
-}
-#missions .challenge-panel [data-stage-points] {
-  font: bold 0.91rem var(--type);
-  color: #7a2c19;
-}
-#missions .challenge-panel [data-stage-description] {
-  font: 600 1rem/1.55 var(--type);
-  border-top: 1px solid #8a6a44;
-  margin-block: 1rem;
-  padding-block: 1.2rem 0;
-}
-#missions .challenge-actions {
-  float: right;
-}
-#missions .challenge-panel [data-stage-status] {
-  padding-top: 1rem;
-  font-weight: bold;
-}
-#missions .challenge-panel[data-accepted] [data-stage-status] {
-  color: #20482c;
-}
 @media (max-width: 950px) {
   #missions .case-actions:before {
     display: none;
@@ -134,17 +102,14 @@
   #missions[data-operation] .case-section:first-child:after {
     display: none;
   }
-  #missions .challenge-actions {
-    float: none;
-    margin-block-end: 1rem;
-  }
-  #missions .challenge-panel {
-    padding: 1rem;
-  }
-  #missions .challenge-panel [data-stage-description] {
-    font-size: 0.92rem;
-  }
   #missions .case-actions {
     margin-top: 0;
   }
+}
+
+.kn-public-panel .kn-notice .kn-list-actions::after {
+  content: "Fictional preview";
+  width: 100%;
+  font: 0.85rem var(--typewriter);
+  color: #782c1d;
 }

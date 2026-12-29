@@ -155,15 +155,8 @@ async function run() {
       const viewer = initialState();
       const fixture = await routeFixture(page, markup, viewer);
       await page.goto(entry);
-      if (width === 1440) {
-        await page.locator("[data-badge-entry]").waitFor();
-        await page.keyboard.press("Enter");
-      }
       await waitForLine(page, "You're in. Welcome to KN1GHTS.");
-      assert.equal(
-        await page.evaluate(() => badgeAnimations > 0),
-        width === 1440,
-      );
+      assert.equal(await page.evaluate(() => badgeAnimations), 0);
       await page.keyboard.press("Enter");
       await waitForLine(
         page,

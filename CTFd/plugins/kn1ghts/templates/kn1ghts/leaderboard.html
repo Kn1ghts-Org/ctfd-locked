@@ -1,5 +1,5 @@
+{% from 'kn1ghts/pinboard.html' import pinboard %}
 <section class="kn-public-panel room-panel" id="standings" data-room-view="standings" hidden>
-  <h1 tabindex="-1">Standings</h1>
-  <div data-standings-table></div>
-  <a class="action" href="#room" data-return>Back to room</a>
+  <a class="kn-return" href="#room" data-return>Back to room</a>
+  {{ pinboard(ranking=true) }}
 </section>

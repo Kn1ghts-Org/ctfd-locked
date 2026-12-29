@@ -1,8 +1,9 @@
-import { helmet } from "./helmet.js";
 import * as T from "./three.js";
 import {
   batch,
   box,
+  cyl,
+  ring,
   brass,
   bronze,
   flat,
@@ -18,38 +19,25 @@ import {
 } from "./studio.js";
 
 // Mesh IDs follow the original FBX traversal. The small LCDs have custom artwork.
-const lidParts = new Set([1, 2, 3, 9, 14, 16, 18, 19, 23, 24, 26, 30, 33, 34]);
+const lidParts = new Set([1, 19]);
 const pivot = 142.9;
 
 function panels(bytes, base, cover) {
   const shell = lit(0x393a3c, { emissive: 0x090b0e });
   const trim = lit(0xb28448, { emissive: 0x311c0c });
   const glass = lit(0x006c79, { emissive: 0x005862 });
-  const keys = lit(0x645646, { emissive: 0x111111 });
   const colors = {
     1: trim,
-    2: bronze,
-    3: trim,
     5: ink,
     6: glass,
     8: brass,
-    9: keys,
     10: flat(0xff4634),
     11: bronze,
-    14: ink,
     15: ink,
-    16: brass,
-    18: trim,
     19: shell,
     21: brass,
-    23: ink,
-    24: keys,
     25: flat(0x61d6ca),
-    26: keys,
     28: brass,
-    30: brass,
-    33: bronze,
-    34: brass,
     37: flat(0xffb448),
     39: brass,
     43: shell,
@@ -94,78 +82,145 @@ function panels(bytes, base, cover) {
   }
 }
 
-function insignia() {
+// A quiet phosphor trace on the closed receiver.
+function scope() {
   return flat(0xffffff, {
-    map: paint(768, 544, (c) => {
-      const bg = c.createRadialGradient(384, 260, 0, 384, 260, 380);
-      bg.addColorStop(0, "#074461");
-      bg.addColorStop(1, "#02121f");
-      c.fillStyle = bg;
-      c.fillRect(0, 0, 768, 544);
-      c.strokeStyle = "#2398c9";
+    map: paint(384, 272, (c, w, h) => {
+      const phosphor = c.createRadialGradient(192, 136, 0, 192, 136, 234);
+      phosphor.addColorStop(0, "#154a43");
+      phosphor.addColorStop(1, "#061616");
+      c.fillStyle = phosphor;
+      c.fillRect(0, 0, w, h);
+      c.strokeStyle = "#367567";
+      for (let i = 0; i < 12; i++) c.strokeRect(i * 32, 0, 32, h);
+      for (let i = 0; i < 9; i++) c.strokeRect(0, i * 32 + 8, w, 32);
+      c.strokeStyle = "#9ef5cb";
       c.lineWidth = 5;
-      for (const x of [28, 740])
-        for (const y of [28, 516]) {
-          c.beginPath();
-          c.moveTo(x, y + (y < 100 ? 51 : -51));
-          c.lineTo(x, y);
-          c.lineTo(x + (x < 100 ? 51 : -51), y);
-          c.stroke();
-        }
-      c.translate(142, 28);
-      c.scale(4.84, 4.84);
-      const crest = new Path2D(helmet);
-      c.shadowColor = "#00afff";
-      c.shadowBlur = 32;
-      c.fillStyle = "#36cdff";
-      c.fill(crest);
-      c.shadowBlur = 9;
-      c.fillStyle = "#96f6ff";
-      c.fill(crest);
-      c.resetTransform();
-      c.shadowBlur = 0;
-      c.fillStyle = "#63daff16";
-      for (let y = 0; y < 544; y += 7) c.fillRect(0, y, 768, 2);
+      c.shadowColor = "#51ffb4";
+      c.shadowBlur = 8;
+      c.beginPath();
+      for (let i = 0; i <= w; i++) {
+        const amplitude = 80 * Math.exp(-(((i - 186) / 78) ** 2));
+        c.lineTo(
+          i,
+          136 + amplitude * Math.sin(i * 0.102) * Math.cos(i * 0.031),
+        );
+      }
+      c.stroke();
     }),
   });
 }
-function radar() {
-  return flat(0xffffff, {
-    map: paint(640, 288, (c) => {
-      c.fillStyle = "#051b20";
-      c.fillRect(0, 0, 640, 288);
-      c.strokeStyle = "#185055";
-      c.lineWidth = 2;
-      for (let x = 0; x < 640; x += 32)
-        for (let y = 0; y < 288; y += 32) c.strokeRect(x, y, 32, 32);
-      c.strokeStyle = "#28b7b9";
-      for (let r = 42; r <= 126; r += 42) {
-        c.beginPath();
-        c.arc(166, 144, r, 0, Math.PI * 2);
-        c.stroke();
-      }
-      c.beginPath();
-      c.moveTo(166, 144);
-      c.arc(166, 144, 125, -1.2, -0.5);
-      c.fillStyle = "#42d9cc50";
-      c.fill();
-      c.fillStyle = "#88f8eb";
-      for (const [x, y] of [
-        [225, 77],
-        [142, 177],
-        [103, 58],
-      ]) {
-        c.beginPath();
-        c.arc(x, y, 7, 0, Math.PI * 2);
-        c.fill();
-      }
-      c.font = "bold 39px monospace";
-      c.fillText("KN1GHTS", 340, 108);
-      c.font = "30px monospace";
-      c.fillText("CH / 07", 340, 165);
-      for (let i = 0; i < 12; i++) c.fillRect(340 + i * 18, 201, 12, 21);
-    }),
+// The receiver is entirely passive. Both the meter and speaker travel with the lid.
+function receiver(lid) {
+  const meter = paint(728, 336, (c, w, h) => {
+    const glow = c.createRadialGradient(w / 2, 180, 30, w / 2, 170, 390);
+    glow.addColorStop(0, "#ffedaf");
+    glow.addColorStop(0.75, "#d9b474");
+    glow.addColorStop(1, "#79522d");
+    c.fillStyle = glow;
+    c.fillRect(0, 0, w, h);
+    c.save();
+    c.translate(w / 2, 442);
+    c.textAlign = "center";
+    c.font = "bold 35px monospace";
+    for (let i = 0; i <= 50; i++) {
+      c.save();
+      c.rotate((i - 25) * 0.032);
+      c.fillStyle = i < 40 ? "#392920" : "#a63521";
+      c.fillRect(-2, -332, 4, i % 5 ? 19 : 40);
+      if (i % 5 === 0) c.fillText(i / 5, 0, -347);
+      c.restore();
+    }
+    c.lineWidth = 9;
+    c.strokeStyle = "#392920";
+    c.beginPath();
+    c.arc(0, 0, 285, -2.38, -1.1);
+    c.stroke();
+    c.strokeStyle = "#ad3822";
+    c.beginPath();
+    c.arc(0, 0, 285, -1.1, -0.76);
+    c.stroke();
+    c.rotate(0.34);
+    c.fillStyle = "#a5291b";
+    c.fillRect(-4, -351, 8, 336);
+    c.restore();
+    c.fillStyle = "#33271d";
+    c.font = "bold 36px Georgia";
+    c.textAlign = "center";
+    c.beginPath();
+    c.arc(364, 373, 86, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = "#33251c66";
+    c.fillRect(0, 0, w, 12);
   });
+  picture(lid, flat(0xffffff, { map: meter }), 313, 65, -7.5, 182, 84);
+  // Cover the old key recesses with one inset faceplate.
+  box(lid, ink, 313, -88, -4, 246, 204, 3, false);
+  box(lid, flat(0x302e2b), 313, -88, -1, 239, 198, 3, false);
+  for (const x of [208, 418])
+    for (const y of [-68, -168]) {
+      cyl(lid, bronze, x, y, 2, 4, 5, 3, 14).rotation.x = Math.PI / 2;
+      box(lid, ink, x, y, 4, 6, 1, 1, false).rotation.z = 0.42;
+    }
+  const vents = paint(720, 162, (c, w, h) => {
+    c.fillStyle = "#211f1c";
+    c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 6; i++) {
+      const y = 9 + i * 25;
+      c.fillStyle = "#080a0a";
+      c.fillRect(14, y, w - 28, 18);
+      c.fillStyle = "#68533c";
+      c.fillRect(14, y + 17, w - 28, 3);
+    }
+    for (const x of [81, 353, 625]) {
+      c.fillStyle = "#362e24";
+      c.fillRect(x, 0, 10, h);
+      c.fillStyle = "#a38151";
+      c.fillRect(x, 0, 2, h);
+    }
+  });
+  box(lid, bronze, 313, -23, 1, 220, 50, 2, false);
+  picture(lid, flat(0xffffff, { map: vents }), 313, -23, 2.3, 216, 46);
+  const dial = group(lid, 313, -119, 2);
+  dial.scale.y = 0.98;
+  const scale = paint(440, 440, (c) => {
+    c.translate(220, 220);
+    c.fillStyle = "#ceb88c";
+    for (let i = 0; i < 40; i++) {
+      if (i < 17 || i > 23) c.fillRect(-2, -213, 4, i % 4 ? 11 : 25);
+      c.rotate(Math.PI / 20);
+    }
+    c.textAlign = "center";
+    c.font = "bold 24px monospace";
+  });
+  picture(
+    dial,
+    flat(0xffffff, { map: scale, transparent: true, depthWrite: false }),
+    0,
+    0,
+    0,
+    112,
+    112,
+  );
+  cyl(dial, ink, 0, 0, 3, 45, 46, 6, 48).rotation.x = Math.PI / 2;
+  ring(dial, brass, 0, 0, 6, 42, 2);
+  cyl(dial, ink, 0, 0, 10, 35, 39, 10, 48).rotation.x = Math.PI / 2;
+  ring(dial, bronze, 0, 0, 15, 29, 1.4);
+  for (let i = 0; i < 36; i++) {
+    const a = (i * Math.PI) / 18;
+    box(
+      dial,
+      bronze,
+      36 * Math.sin(a),
+      36 * Math.cos(a),
+      12,
+      1.5,
+      5,
+      6,
+      false,
+    ).rotation.z = -a;
+  }
+  rod(dial, flat(0xffdd9c), v(-10, 12, 16), v(-21, 25, 16), 2);
 }
 
 function markings(lid, base) {
@@ -197,45 +252,7 @@ function markings(lid, base) {
   for (let j = 0; j < pos.count; j++)
     uv.setXY(j, (pos.getX(j) + 138) / 61, (pos.getY(j) - 174) / 61);
   dome.material = lens;
-  const legend = (parent, text, x, y, z, w, h, color = "#ffdf9b") => {
-    const map = paint(256, 64, (c) => {
-      c.fillStyle = color;
-      c.textAlign = "center";
-      c.textBaseline = "middle";
-      c.font = "bold 48px monospace";
-      c.fillText(text, 128, 34, 242);
-    });
-    picture(
-      parent,
-      flat(0xffffff, { map, transparent: true, depthWrite: false }),
-      x,
-      y,
-      z,
-      w,
-      h,
-    );
-  };
-  legend(lid, "SCAN", 258, -143, 0, 81, 18);
-  legend(lid, "LINK", 368, -143, 3, 81, 18);
-  legend(lid, "CH", 262, -92, 3, 76, 15);
-  legend(base, "AGENCY 07", 68, 224, 18, 98, 15);
-  const pad = paint(640, 128, (c) => {
-    c.fillStyle = "#131719";
-    c.fillRect(0, 0, 640, 128);
-    for (let i = 0; i < 10; i++) {
-      const x = (i % 5) * 128,
-        y = Math.floor(i / 5) * 64;
-      c.fillStyle = "#303236";
-      c.fillRect(x + 3, y + 3, 122, 58);
-      c.fillStyle = "#bfa16e";
-      c.fillRect(x + 9, y + 3, 110, 2);
-      c.fillStyle = "#f0cd90";
-      c.textAlign = "center";
-      c.font = "bold 33px monospace";
-      c.fillText(String((i + 1) % 10), x + 64, y + 44);
-    }
-  });
-  picture(lid, flat(0xffffff, { map: pad }), 316, -18, -8, 226, 46);
+  receiver(lid);
 }
 
 export function communicator(parent, bytes) {
@@ -260,13 +277,12 @@ export function communicator(parent, bytes) {
   box(base, brass, -15, -46, -1, 256, 353, 6);
   box(base, ink, -15, -46, 3, 251, 347, 5);
   const screen = picture(base, flat(0x021623), -15, -46, 5.7, 242, 338);
-  picture(lid, radar(), 313, 65, -7.5, 182, 84);
   // The outer face is readable with the flap shut.
   const front = group(lid, 304, -29, -18);
   front.rotation.y = Math.PI;
   box(front, bronze, 0, 7, 1, 200, 148, 5);
   box(front, ink, 0, 7, 4, 192, 140, 4);
-  picture(front, insignia(), 0, 7, 6.2, 186, 132);
+  picture(front, scope(), 0, 7, 6.2, 186, 132);
   for (const side of [-1, 1]) {
     box(front, ink, side * 48, 122, 2, 96, 21, 6);
     box(front, flat(0xd2301c), side * 48, 122, 6, 87, 12, 3, false);
@@ -285,5 +301,5 @@ export function communicator(parent, bytes) {
   lid.position.set(0, 0, 0);
   hinge.add(lid);
   hinge.rotation.y = -Math.PI;
-  return { dock, hinge, screen };
+  return { hinge, screen };
 }

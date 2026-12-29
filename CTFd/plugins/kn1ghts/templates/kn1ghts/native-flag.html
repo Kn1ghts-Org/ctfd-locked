@@ -1,0 +1,13 @@
+<form class="kn-attempt" method="post" x-data="AgencyAttempt" @submit.prevent="checkFlag" :aria-busy="checking">
+  <input type="hidden" id="challenge-id" value="{{ challenge.id }}">
+  <label for="challenge-input">{% trans %}Flag{% endtrans %}</label>
+  <input id="challenge-input" class="challenge-input form-control" type="password"
+         x-ref="flag" x-model="submission" :readonly="checking || solved || needsRefresh"
+         @input="feedback = ''; response = null"
+         autocomplete="off" autocapitalize="off" autocorrect="off"
+         spellcheck="false" enterkeyhint="send" required>
+  <button id="challenge-submit" class="challenge-submit btn" type="submit"
+          :aria-disabled="checking || solved"
+          x-text="checking ? 'Checking…' : solved ? 'Solved' : needsRefresh ? 'Refresh progress' : 'Submit flag'"></button>
+  <span role="status" x-text="feedback"></span>
+</form>

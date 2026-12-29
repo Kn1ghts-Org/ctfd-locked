@@ -101,7 +101,10 @@ function showRoute({ focus = false } = {}) {
     const target = restore?.getClientRects().length
       ? restore
       : views.get(next).querySelector("h1");
-    target.focus();
+    if (next === "board" || next === "standings") {
+      target.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    } else target.focus();
   }
   current = next;
 }
@@ -141,6 +144,13 @@ document.addEventListener("keydown", (event) => {
     const phone = views.get("phone");
     if (current === "phone" && phone.hasAttribute("data-native")) {
       location.assign(phone.dataset.nativeUrl);
+    } else if (current === "missions" && location.hash.includes("/stage/")) {
+      location.hash = location.hash.split("/stage/")[0];
+    } else if (
+      current === "missions" &&
+      location.hash.startsWith("#missions/")
+    ) {
+      location.hash = "missions";
     } else location.hash = "room";
   }
 });

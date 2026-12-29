@@ -26,12 +26,19 @@ async function withFixture(page, markup) {
   let next = "incorrect";
   const actions = [];
   const detailReads = [];
+  let failRefresh = false;
+  let caseReads = 0;
   await mockPage(page, markup, async (route, endpoint) => {
     if (endpoint === "missions")
       return success(route, {
         items: [{ slug, title: "Training dossier", state: "released" }],
       });
     if (endpoint === "missions/" + slug) {
+      caseReads++;
+      if (failRefresh) {
+        failRefresh = false;
+        return failure(route, 503, "unavailable", "Retry");
+      }
       return success(route, {
         state: "released",
         sections: [],
@@ -59,7 +66,7 @@ async function withFixture(page, markup) {
     assert.equal(request.method(), "POST");
     assert.equal(request.headers()["csrf-token"], "ui-fixture-nonce");
     const { submission, command_key } = request.postDataJSON();
-    assert.equal(submission, submitted);
+    assert([submitted, "edited"].includes(submission));
     actions.push(command_key);
     if (next === "ratelimited")
       return route.fulfill({
@@ -89,6 +96,10 @@ async function withFixture(page, markup) {
   return {
     actions,
     detailReads,
+    reads: () => caseReads,
+    failRefresh: () => {
+      failRefresh = true;
+    },
     respond: (value) => {
       next = value;
     },
@@ -122,13 +133,43 @@ async function main() {
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
       const fixture = await withFixture(page, markup);
+      const models = [];
+      page.on("request", (request) => {
+        if (request.url().endsWith("/office/three.js"))
+          models.push(request.url());
+      });
       await openStage(page);
+      assert.deepEqual(models, []);
       await page.getByText("100 points").waitFor();
       await page.getByText("Start with the index.").waitFor();
       await page.getByRole("link", { name: "Training notes" }).waitFor();
       assert.deepEqual(fixture.detailReads, ["stages/71"]);
       await screenshot(page, "challenge-" + width + ".png");
-      await attempt(page, "Evidence did not match");
+      assert.equal(fixture.reads(), 1);
+      const input = page.getByLabel("Flag", { exact: true });
+      await input.fill("  " + submitted + "  ");
+      await page.keyboard.press("Enter");
+      await page.getByText(/Evidence did not match/).waitFor();
+      assert.equal(await input.inputValue(), "  " + submitted + "  ");
+      assert(
+        await input.evaluate(
+          (el) =>
+            el === document.activeElement &&
+            el.selectionEnd - el.selectionStart === el.value.length,
+        ),
+      );
+      await page.evaluate(() => {
+        for (const hidden of [true, false]) {
+          Object.defineProperty(document, "hidden", {
+            configurable: true,
+            value: hidden,
+          });
+          document.dispatchEvent(new Event("visibilitychange"));
+        }
+        delete document.hidden;
+      });
+      assert(await input.isEditable());
+      assert.equal(await input.inputValue(), "  " + submitted + "  ");
       fixture.respond("partial");
       await attempt(
         page,
@@ -139,13 +180,23 @@ async function main() {
       fixture.respond("restricted");
       await attempt(page, /Submissions are restricted until.*IST/);
       fixture.respond("interrupted");
-      await attempt(
-        page,
-        "The outcome is unknown. Re-enter the same flag to retry this attempt.",
+      fixture.failRefresh();
+      await attempt(page, "Team progress could not be refreshed.");
+      assert(!(await input.isVisible()));
+      await page.locator("[data-stage-retry]").click();
+      await page.getByText(/No result confirmed/).waitFor();
+      const interrupted = fixture.actions.at(-1);
+      await input.fill("edited");
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(() =>
+        document
+          .querySelector("[data-stage-status]")
+          .textContent.includes("No result confirmed"),
       );
+      assert.notEqual(fixture.actions.at(-1), interrupted);
+      assert.equal(await input.inputValue(), "edited");
       const original = fixture.actions.at(-1);
       fixture.respond(width === 1440 ? "correct" : "already_solved");
-      await page.getByLabel("Flag", { exact: true }).fill(submitted);
       await page
         .getByRole("button", { name: "Submit flag" })
         .evaluate((button) => {
@@ -155,7 +206,8 @@ async function main() {
       await page.getByRole("button", { name: "Stage 2 · Available" }).waitFor();
       await page.getByRole("button", { name: "Stage 1 · Completed" }).waitFor();
       assert.equal(fixture.actions.at(-1), original);
-      assert.equal(fixture.actions.length, 6);
+      assert.equal(fixture.actions.length, 7);
+      assert.equal(await input.inputValue(), "");
       assert.deepEqual(fixture.detailReads, ["stages/71"]);
       assert.equal(
         await page.getByLabel("Flag", { exact: true }).isVisible(),
@@ -167,15 +219,15 @@ async function main() {
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       );
-      if (width === 375)
-        assert.equal(
-          await page
-            .locator("[data-challenge-panel]")
-            .evaluate((node) => getComputedStyle(node).animationName),
-          "none",
-        );
+      assert.equal(
+        await page
+          .locator("[data-challenge-panel]")
+          .evaluate((node) => getComputedStyle(node).animationName),
+        "none",
+      );
       await screenshot(page, "progress-" + width + ".png");
-      await page.getByRole("button", { name: "Close stage file" }).click();
+      if (width === 1440) await page.keyboard.press("Escape");
+      else await page.getByRole("button", { name: "Close stage file" }).click();
       await page
         .getByRole("button", { name: "Stage 1 · Completed" })
         .and(page.locator(":focus"))

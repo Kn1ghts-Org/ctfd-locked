@@ -1,17 +1,19 @@
 {% macro stage(view="title") %}
 {% set room = view in ('room', 'intro') %}
 <div class="stage stage-{{ view }}" aria-hidden="true">
-  {% if room %}
+  {% if view in ('title', 'auth') %}
+  <img class="wall plane" src="{{ url_for('kn1ghts.static', filename='assets/midnight.webp') }}" width="1672" height="941" alt="" fetchpriority="high" />
+  {% elif room %}
   {# A still from the same camera remains usable without WebGL. #}
-  <img class="room-still" {% if view == 'room' %}data-scene-art data-office="{{ url_for('kn1ghts.static', filename='assets/study.webp') }}"
-    {% for view_name in ["desk","archives","evidence","phone","missions"] %}data-{{ view_name }}="{{ url_for('kn1ghts.static', filename='assets/study-' ~ view_name ~ '.webp') }}" {% endfor %}{% endif %} src="{{ url_for('kn1ghts.static', filename='assets/study.webp') }}" width="1440" height="900" alt="" loading="lazy" />
+  <img class="room-still" {% if view == 'room' %}data-scene-art data-still-office="{{ url_for('kn1ghts.static', filename='assets/study.webp') }}"
+    {% for view_name in ["desk","archives","evidence","phone","missions"] %}data-still-{{ view_name }}="{{ url_for('kn1ghts.static', filename='assets/study-' ~ view_name ~ '.webp') }}" {% endfor %}{% endif %} src="{{ url_for('kn1ghts.static', filename='assets/study.webp') }}" width="1440" height="900" alt="" loading="lazy" />
   {% else %}
   <div class="set">
-    <img class="wall plane" data-depth="-0.22" src="{{ url_for('kn1ghts.static', filename='assets/wall.webp') }}" width="1672" height="941" alt="" loading="lazy" />
+    <img class="wall plane" src="{{ url_for('kn1ghts.static', filename='assets/wall.webp') }}" width="1672" height="941" alt="" loading="lazy" />
   </div>
   {% endif %}
-  {% if view != 'room' %}
-  <img class="portrait plane" data-depth="0.64" {% if view == 'outro' %}data-outro-art{% endif %} src="{{ url_for('kn1ghts.static', filename='assets/director.webp') }}" width="1086" height="1448" alt="" loading="lazy" {% if view == 'title' %}fetchpriority="high"{% endif %} />
+  {% if view in ('intro','outro') %}
+  <img class="portrait plane" {% if view == 'outro' %}data-outro-art{% endif %} src="{{ url_for('kn1ghts.static', filename='assets/director.webp') }}" width="1086" height="1448" alt="" loading="lazy" />
   {% endif %}
 </div>
 {% endmacro %}

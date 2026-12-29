@@ -70,7 +70,7 @@ function redaction(ordinal) {
 
 // Only released references can open a stage. The next wave consists of
 // three blank placeholders, with no hidden titles, scores or links.
-export function waveBriefing(data, openStage) {
+export function waveBriefing(data, openStage, stagesByRef) {
   const container = tag("section", "challenge-waves");
   const released = data.stages.filter(
     (stage) =>
@@ -88,6 +88,7 @@ export function waveBriefing(data, openStage) {
   );
   const groups = new Map();
   for (const stage of released) {
+    stagesByRef.set(stageReference(stage), stage);
     const number = Math.ceil(stage.ordinal / 3);
     if (!groups.has(number)) groups.set(number, []);
     groups.get(number).push(stage);

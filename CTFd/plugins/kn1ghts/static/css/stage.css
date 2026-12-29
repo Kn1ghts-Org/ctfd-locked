@@ -26,71 +26,54 @@
   width: 100%;
   height: 100%;
 }
-.set {
-  transition: transform 520ms cubic-bezier(0.23, 0.7, 0.28, 1);
-}
 .wall {
   object-fit: cover;
 }
 .stage-title {
   z-index: 0;
 }
-.stage-title .set,
-.stage-auth .set,
-.stage-outro .set {
-  inset: -2%;
-}
-.stage-title .set::after,
-.stage-auth .set::after,
-.stage-outro .set::after {
-  content: "";
-  background: linear-gradient(
-    90deg,
-    #090a09f2 0%,
-    #0a0b09d1 35%,
-    #0a0a0875 61%,
-    #07090785
-  );
-}
 .stage-title .wall,
 .stage-auth .wall {
-  object-position: 38% center;
-  transform: scaleX(-1);
+  object-position: 57% center;
+}
+.stage-outro .set::after {
+  content: "";
+  background: linear-gradient(90deg, #090a09e0, #07090785);
 }
 .portrait {
-  width: min(62vw, 74svh);
+  width: min(64vw, 77svh);
   height: auto;
   left: 71%;
   top: 7%;
   transform: translateX(-50%);
-  transform-origin: 50% 20%;
   mask-image: linear-gradient(black 65%, transparent 98%);
-  transition:
-    transform 520ms ease-out,
-    opacity 230ms;
-}
-.landing[data-question] .portrait {
-  transform: translateX(-55%) scale(1.08);
 }
 .stage::after {
   content: "";
   background: linear-gradient(
     0deg,
-    #090907 1%,
-    #0b0b09eb 12%,
-    #0a0a09c4 21%,
+    #0b1012 1%,
+    #0b1012fa 12%,
+    #0b1012d9 21%,
     transparent 43%,
     transparent 84%,
-    #0a0a0999
+    #080e11ee
   );
 }
 .stage-auth {
   position: fixed;
 }
-.stage-auth .portrait {
-  left: 75%;
-  top: 10%;
-  width: min(55%, 72svh);
+.stage-title::after,
+.stage-auth::after {
+  background: linear-gradient(
+      180deg,
+      #060905ef,
+      #060905cf 8%,
+      transparent 21%,
+      transparent 82%,
+      #0709086b
+    ),
+    linear-gradient(90deg, #090a0966 20%, transparent 55%);
 }
 
 .room-still,
@@ -108,8 +91,12 @@
   background: #070b0e;
 }
 .stage-room::after {
-  background:
-    linear-gradient(#06080bf2, transparent 18%, transparent 72%, #050709f5),
+  background: linear-gradient(
+      #06080bf2,
+      transparent 18%,
+      transparent 72%,
+      #050709f5
+    ),
     radial-gradient(ellipse, transparent 44%, #03070bc9);
 }
 .stage-intro::after {
@@ -125,11 +112,6 @@
 .scene:not([data-model]) .office-render {
   display: none;
 }
-@media (max-width: 880px) {
-  .stage-auth .portrait {
-    display: none;
-  }
-}
 @media (max-width: 767px) {
   .stage:not(.stage-room) {
     display: none;
@@ -141,10 +123,5 @@
   }
   .stage-room::after {
     background: linear-gradient(transparent 76%, #090a09ae);
-  }
-}
-@media (prefers-reduced-motion: reduce), (hover: none) {
-  .plane {
-    translate: none !important;
   }
 }

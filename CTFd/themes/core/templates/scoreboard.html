@@ -1,6 +1,17 @@
 {% extends "base.html" %}
 
+{% block stylesheets %}
+  {{ super() }}
+  {% if kn1ghts_enabled %}
+    <link rel="stylesheet" href="{{ url_for('kn1ghts.static', filename='css/pinboard.css') }}">
+  {% endif %}
+{% endblock %}
+
 {% block content %}
+  {% if kn1ghts_enabled %}
+    {% from 'kn1ghts/pinboard.html' import pinboard %}
+    <template id="kn-rankings">{{ pinboard(ranking=true) }}</template>
+  {% endif %}
   <div class="jumbotron">
     <div class="container">
       <h1>

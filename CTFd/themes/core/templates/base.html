@@ -13,6 +13,9 @@
   {% endblock %}
 
   {{ Plugins.styles }}
+  {% if kn1ghts_enabled %}
+    <link rel="stylesheet" href="{{ url_for('kn1ghts.static', filename='css/native-navigation.css') }}">
+  {% endif %}
 
   {{ Assets.js("assets/js/color_mode_switcher.js", type=None) }}
 

@@ -1,4 +1,4 @@
-import { caseRequest } from "./case-api.js";
+import { caseRequest, failureLabel } from "./case-api.js";
 import { mountResources } from "./resources.js";
 
 const solved = (state) => ["solved", "completed"].includes(state);
@@ -59,43 +59,13 @@ function renderResources(content, data, nativeUrl) {
   content.parentElement.hidden = !items.length;
 }
 
-function failureLabel(error) {
-  if (error.code === "event_closed")
-    return "The competition has ended. Submissions are closed.";
-  if (error.code === "event_upcoming")
-    return "Submissions open when the competition begins.";
-  if (error.status === 401)
-    return "Your session expired. Sign in again to continue.";
-  if (error.status === 404) return "This stage is unavailable.";
-  if (error.status === 423 || error.outcome === "restricted") {
-    const until = Date.parse(error.until);
-    return Number.isFinite(until)
-      ? "Submissions are restricted until " +
-          new Intl.DateTimeFormat("en-IN", {
-            timeZone: "Asia/Kolkata",
-            dateStyle: "medium",
-            timeStyle: "short",
-          }).format(until) +
-          " IST."
-      : "Submissions are restricted.";
-  }
-  if (error.status === 429 || error.outcome === "ratelimited") {
-    const after = Number(error.retryAfter);
-    return Number.isSafeInteger(after) && after > 0
-      ? "Submission limit reached. Try again in " + after + " seconds."
-      : "Submission limit reached.";
-  }
-  if (error.status === 403)
-    return "This action is unavailable for your session.";
-  return "The agency service could not confirm the request.";
-}
-
 export function mountChallenge(
   panel,
   { refreshProgress, restoreStage, invalidateCase },
 ) {
   const find = (name) => panel.querySelector("[data-stage-" + name + "]");
   const heading = find("title");
+  const number = find("number");
   const status = find("status");
   const points = find("points");
   const description = find("description");
@@ -108,7 +78,8 @@ export function mountChallenge(
   const locked = mountResources(find("locked"));
   let active;
   let stage;
-  let pendingKey;
+  let pending;
+  let validation;
   let busy = false;
   let retryOperation;
   const ended = () =>
@@ -116,20 +87,22 @@ export function mountChallenge(
 
   document.addEventListener("kn1ghts:event-state", () => {
     if (ended() && active && !form.hidden) {
-      form.hidden = true;
+      hideForm();
       status.textContent = "The competition has ended. Submissions are closed.";
     }
   });
 
   function clear() {
+    validation?.abort();
     active?.abort();
     active = undefined;
     stage = undefined;
-    pendingKey = undefined;
+    pending = undefined;
     retryOperation = undefined;
     busy = false;
     panel.hidden = true;
-    heading.textContent =
+    number.textContent =
+      heading.textContent =
       points.textContent =
       description.textContent =
       status.textContent =
@@ -144,14 +117,22 @@ export function mountChallenge(
   function setBusy(value) {
     busy = value;
     panel.setAttribute("aria-busy", String(value));
-    input.disabled = submit.disabled = retry.disabled = value;
+    input.readOnly = value;
+    submit.disabled = retry.disabled = value;
+    submit.textContent = value && !form.hidden ? "Checking…" : "Submit flag";
+  }
+
+  function hideForm() {
+    input.value = "";
+    pending = undefined;
+    form.hidden = true;
   }
 
   function describeFailure(error) {
     status.textContent = failureLabel(error);
     login.hidden = error.status !== 401;
     if (["event_closed", "event_upcoming"].includes(error.code)) {
-      if (error.code === "event_closed") form.hidden = true;
+      if (error.code === "event_closed") hideForm();
       document.dispatchEvent(new Event("kn1ghts:event-refresh"));
       return;
     }
@@ -159,7 +140,7 @@ export function mountChallenge(
       [401, 403, 404].includes(error.status) &&
       error.outcome !== "ratelimited"
     ) {
-      form.hidden = true;
+      hideForm();
       heading.textContent = "Stage file unavailable";
       points.textContent = description.textContent = "";
       renderResources(resources, {}, null);
@@ -175,9 +156,9 @@ export function mountChallenge(
     const request = new AbortController();
     active = request;
     panel.hidden = false;
-    heading.textContent = "Stage " + stage.ordinal;
+    number.textContent = "Stage " + stage.ordinal;
+    heading.textContent = "Loading stage file…";
     heading.focus();
-    status.textContent = "Loading stage file…";
     setBusy(true);
     try {
       const data = await caseRequest("stages/" + encodeURIComponent(ref), {
@@ -220,30 +201,31 @@ export function mountChallenge(
     }
   }
 
-  async function reconcile(request, outcome) {
-    const projected = await refreshProgress();
+  async function reconcile(request, outcome, signal) {
+    const stages = await refreshProgress(signal);
     if (active !== request) return;
     const ref = stageReference(stage);
-    const current = projected.stages.find((row) => stageReference(row) === ref);
+    const current = stages.get(ref);
     if (!current) {
       clear();
       return;
     }
     stage = current;
     if (solved(current.state)) {
-      pendingKey = undefined;
-      form.hidden = true;
+      hideForm();
       status.textContent =
         outcome === "correct" ? outcomes.correct : outcomes.already_solved;
-      const next = projected.stages.find(
+      const next = [...stages.values()].find(
         (row) => row.ordinal > stage.ordinal && row.state === "available",
       );
       if (next)
         status.textContent += " Stage " + next.ordinal + " is now available.";
       if (outcome === "correct") panel.setAttribute("data-accepted", "");
     } else if (!outcome) {
-      status.textContent =
-        "The outcome is unknown. Re-enter the same flag to retry this attempt.";
+      form.hidden = ended();
+      if (!form.hidden && pending)
+        status.textContent =
+          "No result confirmed. Submit again to retry this flag.";
     } else {
       status.textContent =
         "The result was received. Refresh progress to confirm your team’s stage.";
@@ -263,6 +245,7 @@ export function mountChallenge(
       describeFailure(error);
       if ([401, 403, 404].includes(error.status)) invalidateCase();
       else {
+        form.hidden = true;
         status.textContent =
           "Team progress could not be refreshed. Retry the refresh.";
         retryOperation = () => refreshOnly(request, outcome);
@@ -273,14 +256,41 @@ export function mountChallenge(
     }
   }
 
+  // Returning from a tool or another tab must not lock the paste target.
+  async function revalidate() {
+    if (busy || !active || form.hidden) return;
+    validation?.abort();
+    const check = new AbortController();
+    validation = check;
+    try {
+      await reconcile(active, undefined, check.signal);
+    } catch (error) {
+      if (check.signal.aborted) return;
+      if ([401, 403, 404].includes(error.status)) invalidateCase();
+      else status.textContent = "Team progress could not be refreshed.";
+    }
+  }
+
+  input.addEventListener("input", () => {
+    status.textContent = "";
+  });
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const ref = stage && stageReference(stage);
-    if (busy || ended() || !ref || !input.value.trim() || !active) return;
-    const submission = input.value;
-    input.value = "";
+    if (busy || form.hidden || ended() || !ref || !active) return;
+    const submission = input.value.trim();
+    if (!submission) {
+      status.textContent = "Enter a flag first.";
+      input.focus();
+      return;
+    }
     const request = active;
-    pendingKey ??= crypto.randomUUID();
+    validation?.abort();
+    // A retry can replay a recorded result only for the same flag.
+    if (pending?.submission !== submission)
+      pending = { submission, key: crypto.randomUUID() };
+    input.focus({ preventScroll: true });
     retry.hidden = true;
     status.textContent = "Checking evidence…";
     setBusy(true);
@@ -291,19 +301,21 @@ export function mountChallenge(
         {
           signal: request.signal,
           nonce: panel.dataset.nonce,
-          body: { submission, command_key: pendingKey },
+          body: { submission, command_key: pending.key },
         },
       );
       if (active !== request) return;
       if (!Object.hasOwn(outcomes, data.status))
         throw new Error("Unknown attempt result");
       outcome = data.status;
-      pendingKey = undefined;
+      pending = undefined;
       status.textContent = outcomes[outcome];
+      if (outcome === "correct" || outcome === "already_solved") hideForm();
+      else if (document.activeElement === input) input.select();
     } catch (error) {
       if (active !== request) return;
-      if (error.status && error.status < 500) {
-        pendingKey = undefined;
+      if (error.status >= 400 && error.status < 500) {
+        pending = undefined;
         describeFailure(error);
         setBusy(false);
         return;
@@ -314,7 +326,6 @@ export function mountChallenge(
     setBusy(false);
     if (outcome !== "incorrect" && outcome !== "partial")
       await refreshOnly(request, outcome);
-    if (active === request && !form.hidden) input.focus();
   });
 
   retry.addEventListener("click", () => void retryOperation?.());
@@ -323,5 +334,10 @@ export function mountChallenge(
     clear();
     restoreStage(ref);
   });
-  return { show, clear };
+  return {
+    show,
+    clear,
+    hasOpenForm: () => Boolean(active && (!form.hidden || pending)),
+    revalidate,
+  };
 }

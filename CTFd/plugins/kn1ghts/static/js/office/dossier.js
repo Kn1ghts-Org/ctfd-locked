@@ -79,16 +79,11 @@ const triangles = [
   29, 28, 56, 56, 57, 29, 28, 9, 53, 53, 56, 28,
 ];
 
-// The six top triangles pivot about the left edge of the original mesh.
-const cover = [
-  46, 19, 18, 46, 18, 47, 48, 46, 47, 49, 48, 47, 49, 47, 50, 49, 50, 51,
-];
-
-export function dossierGeometry(top) {
+export function dossierGeometry() {
   const geometry = new BufferGeometry();
   const positions = [],
     uvs = [];
-  for (const index of top ? cover : triangles) {
+  for (const index of triangles) {
     const [x, y, z, u, v] = vertices[index];
     positions.push(x, y, z);
     uvs.push(u, v);

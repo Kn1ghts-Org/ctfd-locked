@@ -34,43 +34,6 @@
   display: none;
 }
 
-.badge-entry {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-}
-
-.badge-reader,
-.agency-door {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid var(--line);
-}
-
-.badge-reader img {
-  display: block;
-}
-
-.badge-reader span {
-  position: absolute;
-  inset: 50% 0 auto;
-  height: 2px;
-  background: var(--brass);
-}
-
-.agency-door {
-  display: flex;
-  width: 154px;
-  height: 86px;
-  background: var(--brass);
-}
-
-.agency-door span {
-  width: 50%;
-  border: 1px solid var(--line);
-  background: var(--inset);
-}
-
 .briefing-dialog:has(.director-briefing:not([hidden])) {
   max-width: none;
   max-height: none;
@@ -111,20 +74,14 @@ body:has(.briefing-dialog[open]) {
   .portrait {
   opacity: 0;
 }
-.director-briefing[data-focus="desk"] .set {
-  transform-origin: 31% 68%;
-  transform: scale(1.94);
+.director-briefing[data-focus="desk"] .room-still {
+  content: url("../assets/study-desk.webp");
 }
-.director-briefing[data-focus="phone"] .set {
-  transform-origin: 76% 58%;
-  transform: scale(2.28);
+.director-briefing[data-focus="phone"] .room-still {
+  content: url("../assets/study-phone.webp");
 }
-.director-briefing[data-focus="board"] .set {
-  transform-origin: 92% 7%;
-  transform: scale(1.98);
-}
-.director-briefing[data-focus="rules"] .portrait {
-  transform: translateX(-50%) scale(1.08);
+.director-briefing[data-focus="board"] .room-still {
+  content: url("../assets/study-evidence.webp");
 }
 .scene-bar {
   display: flex;

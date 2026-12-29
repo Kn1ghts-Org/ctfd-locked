@@ -18,19 +18,20 @@
     </div>
 
     <div class="recruitment">
-      <h1 id="agency" tabindex="-1" aria-label="KN1GHTS"><span class="nameplate">KN<span class="one">1</span>GHTS</span></h1>
+      <h1 id="agency" tabindex="-1" aria-label="KN1GHTS"><span class="nameplate">KN1GHTS</span></h1>
       <small>Capture the Flag</small>
       <div class="choices" data-entry-menu>
         {% if not authed() %}
           {% if registration_visible() %}
-          <a class="choice" href="{{ url_for('auth.register') }}">Join recruitment</a>
+          <a class="choice" href="{{ url_for('auth.register') }}">Register</a>
           {% endif %}
           <a class="choice" href="{{ url_for('auth.login') }}">Sign in</a>
         {% else %}
+          <a class="choice" href="#missions" data-nav="missions">Open case files</a>
           <a class="choice" href="{{ url_for('challenges.listing') }}">Open CTFd</a>
           <a class="choice" href="{{ url_for('kn1ghts.index', workspace='author') }}">Author workspace</a>
         {% endif %}
-        <a class="choice" href="#room" data-nav="room">{% if authed() and kn1ghts_onboarding|default(false) %}Enter detective room{% else %}Preview detective room{% endif %}</a>
+        <a class="choice" href="#room" data-nav="room">{% if authed() and kn1ghts_onboarding|default(false) %}Enter the office{% else %}Explore the office{% endif %}</a>
       </div>
       <div class="choices" data-replies role="group" aria-label="Reply to the Director" hidden>
         <button class="choice" type="button" data-reply="deny">I didn’t sign it.</button>
@@ -41,7 +42,7 @@
 
     <div class="dialogue" data-prologue>
       {{ speaker() }}
-      <p class="spoken" data-line aria-live="polite" aria-atomic="true">Come in, detective. An envelope arrived for you just before midnight.</p>
+      <p class="spoken" data-line aria-live="polite" aria-atomic="true">The envelope arrived at midnight. It has your name on it.</p>
       <div class="playback" data-controls hidden>
         <button type="button" class="tool" data-log>{{ icon('book') }}Log</button>
         <button type="button" class="tool" data-auto aria-pressed="false">{{ icon('auto') }}Auto</button>

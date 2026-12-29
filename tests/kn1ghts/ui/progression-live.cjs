@@ -187,6 +187,8 @@ async function main() {
       };
       const staff = await browser.newPage(options);
       const agent = await browser.newPage(options);
+      const errors = [];
+      agent.on("pageerror", (error) => errors.push(error.message));
       const teammate = await browser.newPage(options);
       for (const page of [staff, agent, teammate])
         page.setDefaultTimeout(10000);
@@ -269,19 +271,54 @@ async function main() {
       const response = await json(agent, "/api/v1/challenges");
       assert(response.some(({ id }) => id === second.id));
       assert(!response.some(({ id }) => id === third.id));
+      await agent.locator(".kn-state").first().waitFor();
+      await snapshot(agent, "native-list-" + width + ".png");
       await agent
         .getByRole("button", { name: new RegExp(second.name) })
         .click();
       await agent.getByRole("heading", { name: second.name }).waitFor();
       await snapshot(agent, "native-" + width + ".png");
-      await agent.locator("#challenge-input").fill(second.flag);
-      const nativeResult = agent.waitForResponse(
-        (result) =>
-          new URL(result.url()).pathname === "/api/v1/challenges/attempt",
-      );
-      await agent.locator("#challenge-submit").click();
-      const native = await (await nativeResult).json();
-      assert.equal(native.data.status, "correct");
+      const nativeInput = agent.locator("#challenge-input");
+      assert.equal(await nativeInput.getAttribute("type"), "password");
+      await nativeInput.fill("incorrect-test");
+      await agent.keyboard.press("Enter");
+      assert.deepEqual(errors, []);
+      await agent.locator("#challenge-window .alert-danger").waitFor();
+      assert.equal(await nativeInput.inputValue(), "incorrect-test");
+      await nativeInput.fill(" " + second.flag + " ");
+      let nativeAttempts = 0;
+      agent.on("request", (request) => {
+        if (new URL(request.url()).pathname === "/api/v1/challenges/attempt")
+          nativeAttempts++;
+      });
+      const interrupted = width === 1440;
+      if (interrupted) {
+        await agent.route(
+          "**/api/v1/challenges/attempt",
+          async (route) => {
+            const result = await route.fetch();
+            assert.equal((await result.json()).data.status, "correct");
+            await agent.route(
+              "**/api/v1/challenges",
+              (refresh) => refresh.abort(),
+              { times: 1 },
+            );
+            await route.abort();
+          },
+          { times: 1 },
+        );
+      }
+      await agent.locator("#challenge-submit").evaluate((button) => {
+        button.click();
+        button.click();
+      });
+      if (interrupted) {
+        await agent.getByRole("button", { name: "Refresh progress" }).click();
+        await agent.getByText("Your team solved this challenge.").waitFor();
+      } else await agent.locator("#challenge-window .alert-success").waitFor();
+      assert.deepEqual(errors, []);
+      assert.equal(nativeAttempts, 1);
+      assert.equal(await nativeInput.inputValue(), "");
 
       for (const participant of [agent, teammate]) {
         const mission = await json(participant, missionPath);

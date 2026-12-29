@@ -10,7 +10,8 @@
   padding: 14px;
   border: 1px solid #ab925e;
   border-inline-start: 3px solid #745329;
-  background: #f2e6c6;
+  background: var(--panel);
+  color: var(--ink);
 }
 
 .secure-resource h5 {
@@ -32,9 +33,6 @@
 
 .secure-resources .action {
   justify-self: start;
-  transition:
-    background-color var(--feedback),
-    border-color var(--feedback);
 }
 
 .secure-resources .action:disabled {
@@ -51,11 +49,5 @@
   overflow-wrap: anywhere;
   padding: 8px;
   border: 1px solid #ab925e;
-  background: #e4d4ae;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .secure-resources .action {
-    transition: none;
-  }
+  background: var(--bg);
 }

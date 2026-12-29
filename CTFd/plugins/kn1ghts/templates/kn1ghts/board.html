@@ -1,9 +1,9 @@
+{% from 'kn1ghts/pinboard.html' import pinboard %}
 <section class="kn-public-panel room-panel" id="board" data-room-view="board" hidden>
-  <h1 tabindex="-1">Wanted board</h1>
-  <p>Reviewed Fair Play decisions and appeal updates.</p>
-  <div data-wanted-posters></div>
+  <a class="kn-return" href="#room" data-return>Back to room</a>
+  {{ pinboard() }}
   {% if authed() %}
-  <section class="kn-appeals" data-team-appeals data-nonce="{{ Session.nonce }}" aria-labelledby="team-appeal-heading">
+  <section class="kn-appeals kn-paper" data-team-appeals data-nonce="{{ Session.nonce }}" aria-labelledby="team-appeal-heading">
     <h2 id="team-appeal-heading">Your team’s appeals</h2>
     <p>Appeals are available only for eligible decisions about your team.</p>
     <button type="button" class="action" data-appeals-refresh disabled>Load your team’s records</button>
@@ -18,5 +18,4 @@
     </form>
   </section>
   {% endif %}
-  <a class="action" href="#room" data-return>Back to room</a>
 </section>

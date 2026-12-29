@@ -207,7 +207,10 @@ export function batch(root) {
   });
   root.clear();
   for (const [m, parts] of batches) {
-    if (m.isMeshLambertMaterial || m.isMeshPhongMaterial)
+    if (
+      (m.isMeshLambertMaterial || m.isMeshPhongMaterial) &&
+      !Object.hasOwn(m, "onBeforeCompile")
+    )
       m.onBeforeCompile = inkShading;
     const item = mesh(root, T.mergeGeometries(parts), m, 0, 0, 0);
     if (m.transparent) item.receiveShadow = false;

@@ -62,9 +62,6 @@ export function mountOutro(root) {
             ? paragraphs[index]
             : paragraphs.slice(0, index + 1).join("\n\n")
         : "All assigned missions are complete.";
-      line.getAnimations().forEach((animation) => animation.cancel());
-      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-        line.animate([{ opacity: 0.65 }, { opacity: 1 }], 180);
     }
     status.textContent = result.eligible
       ? ""
