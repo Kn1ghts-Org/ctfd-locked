@@ -23,7 +23,7 @@ import {
 
 const height = 1.073;
 // Each face is a photographic print on a single piece of scored card.
-function coverPrint(cover, photo, inside) {
+function coverPrint(cover, photo, inside, sheets) {
   return paint(912, 1128, (c, w, h) => {
     c.fillStyle = inside ? "#d1aa70" : "#c69c61";
     c.fillRect(0, 0, w, h);
@@ -40,6 +40,21 @@ function coverPrint(cover, photo, inside) {
       w,
       h,
     );
+    if (inside && sheets) {
+      // The inside cover is heavy kraft stock, scored across the grain.
+      c.globalAlpha = 0.76;
+      c.drawImage(
+        sheets,
+        0,
+        0,
+        sheets.width / 2,
+        sheets.height,
+        -38,
+        -28,
+        w + 102,
+        h + 165,
+      );
+    }
     c.globalCompositeOperation = "source-over";
     c.globalAlpha = 1;
     const edge = c.createLinearGradient(
@@ -100,9 +115,20 @@ function coverPrint(cover, photo, inside) {
     c.shadowBlur = 18;
     c.shadowOffsetY = 13;
     c.shadowColor = "#2b180bc2";
+    // Worn print with an exposed caption margin and a lifted corner.
+    c.beginPath();
+    c.moveTo(-356, -449);
+    c.lineTo(347, -450);
+    c.lineTo(359, -439);
+    c.lineTo(360, 447);
+    c.quadraticCurveTo(95, 454, -352, 448);
+    c.lineTo(-360, 440);
+    c.closePath();
     c.fillStyle = "#f5e7ca";
-    c.fillRect(-360, -450, 720, 900);
+    c.fill();
     c.shadowColor = "transparent";
+    c.save();
+    c.clip();
     if (photo) c.drawImage(photo, 40, 0, 525, 600, -338, -428, 676, 772);
     else
       c.drawImage(
@@ -116,6 +142,23 @@ function coverPrint(cover, photo, inside) {
         676,
         772,
       );
+    if (sheets) {
+      c.globalCompositeOperation = "multiply";
+      c.globalAlpha = 0.54;
+      // Crop inside the punched margin so the grain continues over the print.
+      c.drawImage(
+        sheets,
+        sheets.width * 0.58,
+        74,
+        sheets.width * 0.36,
+        sheets.height - 126,
+        -360,
+        -450,
+        720,
+        900,
+      );
+    }
+    c.restore();
     c.strokeStyle = "#9c261c";
     c.lineWidth = 5;
     c.beginPath();
@@ -127,6 +170,10 @@ function coverPrint(cover, photo, inside) {
     const clip = new Path2D(
       "M-261 -450 L-256 -350 C-255 -320 -218 -321 -219 -352 L-225 -469 C-227 -506 -280 -503 -278 -466 L-276 -450",
     );
+    c.shadowOffsetX = 4;
+    c.shadowOffsetY = 5;
+    c.shadowBlur = 4;
+    c.shadowColor = "#180901af";
     for (const [color, width] of [
       ["#392313", 10],
       ["#bda47d", 6],
@@ -135,20 +182,21 @@ function coverPrint(cover, photo, inside) {
       c.strokeStyle = color;
       c.lineWidth = width;
       c.stroke(clip);
+      c.shadowColor = "transparent";
     }
   });
 }
 
 // Both surfaces share a hinge. A slight bend trails the leading edge during
 // the turn. Only the few vertices across the crease need to move.
-function folderCover(folder, cover, photo) {
+function folderCover(folder, cover, photo, sheets) {
   const spine = group(folder, -0.831, 0.098, 0);
   const surface = new T.PlaneGeometry(1.377, 1.698, 24, 1);
   surface.translate(0.6885, 0, 0);
   surface.rotateX(-pi / 2);
   const front = lit(0xffffff, { map: coverPrint(cover, photo, false) });
   const back = flat(0xfff4e2, {
-    map: coverPrint(cover, photo, true),
+    map: coverPrint(cover, photo, true, sheets),
     side: T.BackSide,
   });
   back.map.repeat.x = -1;
@@ -171,7 +219,7 @@ function folderCover(folder, cover, photo) {
   };
 }
 
-function dossier(p, cover, photo, stationery) {
+function dossier(p, cover, photo, { stationery, sheets }) {
   const g = group(p, -0.24, height, 0.16);
   g.rotation.y = 0.17;
   shadow(g, 0.04, 0.006, 0.035, 3.2, 2.65);
@@ -183,7 +231,7 @@ function dossier(p, cover, photo, stationery) {
   const stock = lit(0xe5dac7, { map: cover });
   const backing = mesh(folder, dossierGeometry(), stock);
   backing.scale.set(0.071, 0.057, 0.064);
-  const turnCover = folderCover(folder, cover, photo);
+  const turnCover = folderCover(folder, cover, photo, sheets);
   box(folder, 0x9e6031, -0.113, 0.011, 0, 1.43, 0.012, 1.693);
   const tabs = [0x743528, 0x374939, 0x765023, 0x303a44, 0x54343a, 0x34514a];
   for (let i = 0; i < tabs.length; i++) {
@@ -203,9 +251,34 @@ function dossier(p, cover, photo, stationery) {
   }
   // Keep a real sheet under the cover through the whole turn. Only the text
   // and links are HTML, so the page never flashes in above a moving flap.
+  // Bake the deckled edge and its contact shadow into the page once.
+  const index = sheets
+    ? paint(768, 1024, (c, w, h) => {
+        c.fillStyle = "#bd9060";
+        c.fillRect(0, 0, w, h);
+        c.globalCompositeOperation = "multiply";
+        c.drawImage(stationery.image, 0, 0, w, h);
+        c.globalCompositeOperation = "source-over";
+        c.shadowColor = "#351904d9";
+        c.shadowOffsetX = 4;
+        c.shadowOffsetY = 8;
+        c.shadowBlur = 9;
+        c.drawImage(
+          sheets,
+          sheets.width / 2,
+          0,
+          sheets.width / 2,
+          sheets.height,
+          0,
+          0,
+          w,
+          h,
+        );
+      })
+    : stationery;
   const leaf = picture(
     folder,
-    flat(0xffeecd, { map: stationery }),
+    flat(0xfff3dd, { map: index }),
     -0.105,
     0.044,
     0.01,
@@ -432,5 +505,5 @@ export function props(root, scene, cover, photo, models) {
     for (const side of [-1, 1])
       box(book, brass, side * 0.31, 0, 0.357, 0.022, 0.147, 0.01);
   }
-  return { ...dossier(root, cover, photo, models.stationery), exposure };
+  return { ...dossier(root, cover, photo, models), exposure };
 }

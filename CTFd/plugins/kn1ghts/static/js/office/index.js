@@ -26,6 +26,7 @@ export async function mount(stage) {
     lampMap,
     quillMap,
     stationery,
+    sheets,
     print,
   ] = await Promise.all([
     loader.loadAsync(new URL("../../assets/wanted.webp", import.meta.url).href),
@@ -41,6 +42,11 @@ export async function mount(stage) {
     loader.loadAsync(
       new URL("../../assets/stationery.webp", import.meta.url).href,
     ),
+    loader
+      .loadAsync(
+        new URL("../../assets/notice-sheets.webp", import.meta.url).href,
+      )
+      .catch(() => null),
     loader
       .loadAsync(new URL("../../assets/riverside.webp", import.meta.url).href)
       .catch(() => null),
@@ -81,6 +87,7 @@ export async function mount(stage) {
     lampMap,
     quillMap,
     stationery,
+    sheets: sheets?.image,
   });
   const sky = new T.HemisphereLight(0x9cb6cc, 0x8b8c99, 0.25);
   const sun = new T.DirectionalLight(0x92bcdd, 0.33);

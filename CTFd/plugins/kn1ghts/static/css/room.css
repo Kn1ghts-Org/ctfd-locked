@@ -1194,7 +1194,7 @@ body:has(#phone:not([hidden]), .dossier:not([hidden])) .room-login {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 8% 9%;
+    padding: 8% 8% 8% 15%;
   }
   .scene[data-files][data-model]
     ~ #missions.dossier
@@ -1243,6 +1243,10 @@ body:has(#phone:not([hidden]), .dossier:not([hidden])) .room-login {
     --file-top: calc(50svh - var(--page-scale) * 0.303) !important;
     --file-width: calc(var(--page-scale) * 0.461) !important;
     --file-height: calc(var(--page-scale) * 0.601) !important;
+  }
+  .scene[data-files] ~ #missions .case-status:not(:empty),
+  .scene[data-files] ~ #missions:not([data-creator-files]) .case-directory {
+    padding-inline: 13% 5%;
   }
   .scene[data-files] ~ #missions .case-header h1,
   .scene[data-files] ~ .dossier h1 {
