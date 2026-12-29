@@ -4,6 +4,10 @@ const openingFormat = new Intl.DateTimeFormat("en-IN", {
   timeZone: "Asia/Kolkata",
 });
 
+export function openingDate(start) {
+  return `${openingFormat.format(Date.parse(start))} IST`;
+}
+
 export function showCountdown(container, event, onOpeningTime) {
   const openAt = Date.parse(event.start_at);
   const serverAt = Date.parse(event.server_now);
@@ -12,7 +16,7 @@ export function showCountdown(container, event, onOpeningTime) {
   const clock = container.querySelector("[data-countdown]");
   const opening = container.querySelector("[data-opening]");
   opening.dateTime = event.start_at;
-  opening.textContent = `${openingFormat.format(openAt)} IST`;
+  opening.textContent = openingDate(event.start_at);
   opening.hidden = false;
 
   function paint() {

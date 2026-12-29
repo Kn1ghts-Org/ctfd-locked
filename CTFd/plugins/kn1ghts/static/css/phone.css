@@ -2,10 +2,8 @@
   width: min(100%, 52rem);
   margin-inline: auto;
   padding: clamp(12px, 3vw, 24px);
-  background: #20262b;
-  border: 1px solid #59616a;
-  border-block-end: 5px solid #0b0e12;
-  border-radius: 16px;
+  background: var(--inset);
+  border: 1px solid var(--line);
 }
 
 .phone-header {
@@ -20,7 +18,6 @@
 .phone-display {
   background: var(--inset);
   border: 1px solid var(--line);
-  border-radius: 8px;
 }
 
 .phone-tabs {
@@ -85,7 +82,7 @@
 .phone-directory li {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 4px;
+
   padding: 12px;
 }
 
@@ -123,7 +120,7 @@
   justify-content: center;
   min-width: 1.35rem;
   padding: 0 4px;
-  border-radius: 4px;
+
   background: var(--brass);
   color: var(--bg);
   font: 700 0.75rem/1.5 var(--mono);
@@ -148,7 +145,6 @@ body:has([data-phone][data-native]:not([hidden])) [data-room-nav] {
   background: var(--panel);
   border: 1px solid var(--line);
   border-inline-start: 3px solid var(--line);
-  border-radius: 4px;
 }
 
 .phone-message[data-unread] {

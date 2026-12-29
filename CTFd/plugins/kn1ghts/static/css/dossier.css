@@ -59,8 +59,8 @@
     border-color var(--feedback);
 }
 .case-folder strong {
-  font-family: Georgia, serif;
-  font-size: 1.08rem;
+  font-family: var(--serif, Georgia, serif);
+  font-size: 1.19rem;
 }
 .case-folder:hover,
 .case-folder[aria-current="page"] {
@@ -81,12 +81,7 @@
 
 .case-paper {
   --document-ink: #28251f;
-  background: repeating-linear-gradient(
-      98deg,
-      rgb(109 79 38 / 5%) 0 1px,
-      transparent 1px 7px
-    ),
-    radial-gradient(ellipse at 40% 38%, #efe0ba 14%, #dfcba0 72%, #c7aa7a);
+  background: var(--paper);
   color: var(--document-ink);
   border: 1px solid #b59864;
   border-top: 4px solid #90683e;
@@ -118,9 +113,7 @@
   letter-spacing: 0.12em;
 }
 .case-paper h2 {
-  font:
-    700 clamp(1.55rem, 3.8vw, 2.65rem) / 1.14 Georgia,
-    serif;
+  font: 700 clamp(1.55rem, 3.8vw, 2.65rem) / 1.14 var(--serif, Georgia, serif);
   margin: 12px 0;
 }
 .case-document-state {
@@ -144,9 +137,7 @@
 }
 .case-section h3 {
   margin-block: 0 10px;
-  font:
-    700 clamp(1.06rem, 2.4vw, 1.35rem) / 1.25 Georgia,
-    serif;
+  font: 700 clamp(1.06rem, 2.4vw, 1.35rem) / 1.25 var(--serif, Georgia, serif);
 }
 .case-section p {
   max-width: 68ch;
@@ -220,6 +211,30 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+@media (min-width: 768px) {
+  .case-paper {
+    background:
+      linear-gradient(115deg, #7356240a, #61442f21 92%, #71563539),
+      var(--paper) url("../assets/stationery.webp") top center / 57rem;
+    box-shadow:
+      0 2px 0 -1px #dac49f,
+      0 6px 0 -3px #a2906d,
+      0 10px 25px #0b09086e;
+    border-top-width: 1px;
+  }
+  .case-header h1 {
+    margin-bottom: 0;
+  }
+  .case-paper h2 {
+    font-weight: 500;
+  }
+  .case-classification {
+    transform: rotate(-1deg);
+  }
+  .case-section p {
+    font: 400 1.2rem/1.56 var(--serif);
   }
 }
 @media (max-width: 767px) {

@@ -7,8 +7,12 @@ const views = new Map(
 const nav = document.querySelectorAll("[data-room-nav] [data-nav]");
 const masthead = document.querySelector("[data-room-nav]");
 const shell = document.querySelector("[data-room-shell]");
-const art = document.querySelector("[data-scene-art]");
+const scene = document.querySelector("[data-scene]");
+const camera = matchMedia(
+  "(min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+);
 const sourceLinks = new Map();
+let opening;
 let dossierModule;
 let phoneModule;
 let standingsModule;
@@ -51,7 +55,16 @@ function showRoute({ focus = false } = {}) {
   shell.hidden = !inRoom;
   const restore =
     next === "room" && current !== "landing" ? sourceLinks.get(current) : null;
+  // Navigate immediately. Only the decorative stage stays behind for the
+  // camera move, so loading the destination never waits on an animation.
+  if (current === "room" && opening === next && camera.matches) {
+    scene.dataset.destination = next;
+  } else if (next !== current) {
+    delete scene.dataset.destination;
+  }
+  opening = undefined;
   for (const [key, view] of views) view.hidden = next !== key;
+  if (next !== "room") inspect(null);
   if (inRoom) preparePhone();
   if (next === "missions") prepareDossier(views.get(next));
   if (next === "board" && !boardModule) {
@@ -86,9 +99,26 @@ function showRoute({ focus = false } = {}) {
 }
 
 document.addEventListener("click", (event) => {
+  if (
+    event.defaultPrevented ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.altKey ||
+    event.shiftKey ||
+    event.button !== 0
+  )
+    return;
   const link = event.target.closest("a");
   if (!link || !link.matches(".hotspot, [data-nav]")) return;
   const destination = link.hash.slice(1);
+  if (
+    current === "room" &&
+    event.pointerType === "mouse" &&
+    ["missions", "phone", "board"].includes(destination) &&
+    !scene.hasAttribute("data-art-failed")
+  ) {
+    opening = destination;
+  }
   if (destination !== "room") sourceLinks.set(destination, link);
 });
 
@@ -108,9 +138,34 @@ document.addEventListener("keydown", (event) => {
 });
 
 window.addEventListener("hashchange", () => showRoute({ focus: true }));
-function handleArtFailure() {
-  art.closest("[data-scene]").setAttribute("data-art-failed", "");
+// If the pointer is parked over a prop, Tab must still inspect the focused one.
+let inspected;
+function inspect(link) {
+  if (inspected === link) return;
+  inspected?.removeAttribute("data-inspected");
+  inspected = link;
+  inspected?.setAttribute("data-inspected", "");
 }
-art.addEventListener("error", handleArtFailure);
-if (art.complete && !art.naturalWidth) handleArtFailure();
+for (const link of scene.querySelectorAll(".hotspot")) {
+  link.addEventListener("focus", () => {
+    if (link.matches(":focus-visible, :hover")) inspect(link);
+  });
+  link.addEventListener("blur", () =>
+    inspect(scene.querySelector(".hotspot:hover")),
+  );
+  link.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "touch") inspect(link);
+  });
+  link.addEventListener("pointerleave", () =>
+    inspect(scene.querySelector(".hotspot:focus-visible")),
+  );
+}
+
+function handleArtFailure() {
+  scene.setAttribute("data-art-failed", "");
+}
+for (const art of scene.querySelectorAll("img")) {
+  art.addEventListener("error", handleArtFailure);
+  if (art.complete && !art.naturalWidth) handleArtFailure();
+}
 showRoute();

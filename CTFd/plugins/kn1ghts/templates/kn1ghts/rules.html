@@ -13,26 +13,25 @@
     </section>
 
     <section class="director-briefing" data-director hidden>
-      <div class="briefing-nav-preview" aria-hidden="true">Room · Missions · Phone · Standings · Fair Play · Mode</div>
-      <div class="briefing-scene" data-briefing-scene aria-hidden="true">
-        <img src="{{ url_for('kn1ghts.static', filename='assets/agency-room.svg') }}" alt="" width="1440" height="900" loading="lazy" decoding="async" />
-        <span class="scene-focus"></span>
-      </div>
-      <div class="director-dialogue">
-        <img src="{{ url_for('kn1ghts.static', filename='assets/director.svg') }}" alt="" width="84" height="84" />
-        <div>
-          <p class="eyebrow">Director</p>
-          <p data-director-line aria-live="polite"></p>
+      {{ stage('intro') }}
+      <div class="scene-bar">
+        <p class="eyebrow" data-briefing-scene></p>
+        <div class="tools">
+          <button type="button" class="tool" data-ambience aria-label="Rain ambience" aria-pressed="false" title="Rain ambience" hidden>{{ icon('mute') }}{{ icon('sound') }}</button>
+          <button type="button" class="tool" data-intro-skip>Skip introduction {{ icon('next') }}</button>
         </div>
       </div>
-      <details class="briefing-transcript">
-        <summary>Read the director’s transcript</summary>
-        <ol data-director-transcript></ol>
-      </details>
-      <div class="briefing-actions">
-        <button type="button" class="action primary" data-intro-next>Next</button>
-        <button type="button" class="action" data-intro-skip>Skip introduction</button>
-        <button type="button" class="action" data-intro-native>Use native CTFd</button>
+      <div class="dialogue">
+        {{ speaker() }}
+        <p class="spoken" data-director-line aria-live="polite"></p>
+        <div class="playback">
+          <details class="briefing-transcript">
+            <summary class="tool" aria-label="Read the director’s transcript">{{ icon('book') }}Transcript</summary>
+            <ol data-director-transcript></ol>
+          </details>
+          <button type="button" class="tool" data-intro-native>Use native CTFd</button>
+          <button type="button" class="tool advance" data-intro-next>Next</button>
+        </div>
       </div>
     </section>
 

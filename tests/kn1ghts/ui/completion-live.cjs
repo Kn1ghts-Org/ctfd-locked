@@ -274,7 +274,7 @@ async function main() {
     assert.equal(await scene(agent).isVisible(), false);
     assert.equal((await json(agent, completion)).resume_outro, false);
 
-    await teammate.route("**/assets/director.svg", (route) => route.abort());
+    await teammate.route("**/assets/director.webp", (route) => route.abort());
     await teammate.goto(shell + "#outro");
     await line(teammate)
       .filter({ hasText: "All assigned files are closed." })

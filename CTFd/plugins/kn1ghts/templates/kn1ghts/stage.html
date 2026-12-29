@@ -1,0 +1,58 @@
+{# Clip in the painting's own coordinates. The overlap under the chair
+   gives the camera room to move without exposing the wall through the desk. #}
+{% macro cutouts() %}
+<svg class="cutouts" width="0" height="0" aria-hidden="true">
+  <defs>
+    <clipPath id="writing-desk" clipPathUnits="objectBoundingBox">
+      <path transform="scale(0.0005980861 0.0010626993)" d="M260 526 462 470 479 470 477 429 521 429 520 468 530 469 530 452 552 449 562 444 562 436
+          C551 433 554 422 567 422 C580 422 584 432 573 436 L575 446 607 451 608 468 851 476 855 464
+          Q859 460 881 457 L897 450 899 438 C886 434 892 419 901 416 L928 333 Q921 326 926 318 L842 265
+          Q854 289 844 330 C839 358 724 329 734 300 Q757 256 804 254 L811 248 818 245 C815 221 853 216 850 248
+          L941 305 C955 304 968 328 948 334 L919 421 Q925 436 910 441 L923 456 Q952 460 955 466 L957 482
+          1002 485 1027 447 1006 452 Q997 405 1063 404 C1120 401 1145 412 1156 441 L1149 459 1135 456 1139 489
+          1304 500 1290 813 1242 926 900 906 901 877 909 868 909 660 543 645 543 744 309 740Z"/>
+      <path transform="scale(0.0005980861 0.0010626993)" d="m969 474 42 2 13 -14 8 32 -72 -2z M1150 434 C1172 430 1188 500 1181 500 L1172 504 Q1177 494 1150 450 Z"/>
+      <path transform="scale(0.0005980861 0.0010626993)" d="m485 432 -16 -39 4 2 18 36z m8 0 -7 -40 4 2 7 38z m5 0 7 -53 6 -1 -9 54z m7 0 14 -47 6 0 -15 47z"/>
+    </clipPath>
+    <clipPath id="leather-chair" clipPathUnits="objectBoundingBox">
+      <path transform="scale(0.0005980861 0.0010626993)" d="M135 489 C139 442 268 454 290 517 Q320 603 340 716
+        C395 697 450 701 518 720 Q585 730 584 781 L590 785 585 802 590 934 566 934 555 825
+        365 855 364 941 315 941 308 820 244 802 243 901 210 901 197 748Z"/>
+    </clipPath>
+  </defs>
+</svg>
+{% endmacro %}
+
+{% macro stage(view="title") %}
+{% set room = view in ('room', 'intro') %}
+{% set study = url_for('kn1ghts.static', filename='assets/study.webp') %}
+<div class="stage stage-{{ view }}" aria-hidden="true">
+  <div class="set">
+    <img class="wall plane" data-depth="-0.22" src="{{ url_for('kn1ghts.static', filename='assets/wall.webp') }}" width="1672" height="941" alt="" loading="lazy" />
+    {% if room %}
+    <div class="dust plane" data-depth="0.27"></div>
+    <picture>
+      <source media="(max-width: 767px)" srcset="{{ url_for('kn1ghts.static', filename='assets/agency-room.svg') }}" />
+      <img class="writing-desk plane" data-depth="0.72" {% if view == 'room' %}data-scene-art{% endif %} src="{{ study }}" width="1672" height="941" alt="" loading="lazy" />
+    </picture>
+    <img class="leather-chair plane" data-depth="1.32" src="{{ study }}" width="1672" height="941" alt="" loading="lazy" />
+    {% if view == 'room' %}
+    {# Trace the objects in the same coordinate space as their painted planes. #}
+    <svg class="plane contours" data-depth="0.72" viewBox="0 0 1672 941" fill="none">
+      <path class="target desk" d="M517 536 Q517 532 525 527 L611 472 Q616 469 625 470 L703 476 711 477 783 483
+        Q791 484 790 492 L753 551 Q751 557 745 557 L652 552 Q647 555 642 551 L528 545 Q516 545 517 536Z"/>
+      <path class="target phone" d="M997 510 998 489 1026 448 1008 452 Q1004 450 1005 439
+        C1007 413 1037 405 1068 404 C1107 402 1143 410 1153 435 Q1158 446 1153 458
+        Q1147 463 1131 457 L1140 499 1080 518Z"/>
+    </svg>
+    <svg class="plane contours" data-depth="-0.22" viewBox="0 0 1672 941" fill="none">
+      <path class="target board" d="M978 75 1409 66 1413 367 977 364Z"/>
+    </svg>
+    {% endif %}
+    {% endif %}
+  </div>
+  {% if view != 'room' %}
+  <img class="portrait plane" data-depth="0.64" {% if view == 'outro' %}data-outro-art{% endif %} src="{{ url_for('kn1ghts.static', filename='assets/director.webp') }}" width="1086" height="1448" alt="" loading="lazy" {% if view == 'title' %}fetchpriority="high"{% endif %} />
+  {% endif %}
+</div>
+{% endmacro %}

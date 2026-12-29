@@ -61,7 +61,7 @@ async function main() {
         }
         if (url.pathname.startsWith(staticPrefix)) {
           const file = url.pathname.slice(staticPrefix.length);
-          if (breakArt && file.endsWith(".svg")) return route.abort();
+          if (breakArt && /\.(svg|webp)$/.test(file)) return route.abort();
           return route.fulfill({
             path: path.join(plugin, "static", file),
             contentType: mime[path.extname(file)],
@@ -98,7 +98,25 @@ async function main() {
             `landing-${width}.png`,
           ),
           fullPage: true,
+          animations: "disabled",
         });
+      }
+
+      if (width === 1440) {
+        await page.getByRole("button", { name: "Next", exact: true }).click();
+        await page.getByRole("button", { name: "I didn’t sign it." }).click();
+        await checkText(page.locator("[data-line]"), /other side is mine/);
+        await page.getByRole("button", { name: "Log" }).click();
+        const log = page.getByRole("dialog", { name: "Dialogue log" });
+        await checkText(log, /I didn’t sign it/);
+        await page.keyboard.press("Escape");
+        await log.waitFor({ state: "hidden" });
+        await page.getByRole("button", { name: "Hide" }).click();
+        assert(
+          await page.getByRole("button", { name: "Show menu" }).isVisible(),
+        );
+        await page.keyboard.press("Escape");
+        await page.getByRole("link", { name: "Sign in" }).waitFor();
       }
 
       fixture.next = {
@@ -129,6 +147,8 @@ async function main() {
       );
       assert(await page.getByRole("link", { name: "Sign in" }).isVisible());
       breakArt = false;
+      // Give the background a clean load after the failed-media check.
+      await page.reload();
 
       await page.goto(`${entry}#room`);
       await page
@@ -136,6 +156,11 @@ async function main() {
         .waitFor({ state: "attached" });
       const room = page.getByRole("heading", { name: "Detective room" });
       await room.waitFor();
+      await page
+        .locator("[data-scene] img:visible")
+        .evaluateAll((images) =>
+          Promise.all(images.map((image) => image.decode())),
+        );
       assert(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -147,10 +172,12 @@ async function main() {
           fullPage: true,
         });
       }
+      const scene = page.locator("[data-scene]");
       const desk = page.getByRole("link", { name: "Dossier desk" });
       await desk.focus();
       await page.keyboard.press("Enter");
       await page.getByRole("heading", { name: "Dossier desk" }).waitFor();
+      assert.equal(await scene.getAttribute("data-destination"), null);
       if (width === 375)
         assert.equal(
           await page
@@ -161,11 +188,26 @@ async function main() {
       await page.goBack();
       await room.waitFor();
       assert(await desk.evaluate((el) => document.activeElement === el));
-      for (const name of ["Spy phone", "Wanted board"]) {
+      for (const [name, route] of [
+        ["Dossier desk", "missions"],
+        ["Spy phone", "phone"],
+        ["Wanted board", "board"],
+      ]) {
         await page.getByRole("link", { name }).click();
         await page.getByRole("heading", { name }).waitFor();
+        assert.equal(
+          await scene.getAttribute("data-destination"),
+          width >= 768 ? route : null,
+        );
+        if (width >= 768) {
+          await page.waitForFunction(() => {
+            const set = document.querySelector(".stage-room .set");
+            return new DOMMatrix(getComputedStyle(set).transform).a > 1.25;
+          });
+        }
         await page.getByRole("link", { name: "Back to room" }).click();
         await room.waitFor();
+        assert.equal(await scene.getAttribute("data-destination"), null);
       }
       await page.goto(`${entry}#phone`);
       await page.getByRole("heading", { name: "Spy phone" }).waitFor();
@@ -176,6 +218,7 @@ async function main() {
       await page.locator("[data-art-failed]").waitFor();
       await page.getByRole("link", { name: "Wanted board" }).click();
       await page.getByRole("heading", { name: "Wanted board" }).waitFor();
+      assert.equal(await scene.getAttribute("data-destination"), null);
       assert.deepEqual(errors, []);
       console.log(
         `Chromium ${width}px: countdown, retry, assets, room routes, keyboard and focus passed`,

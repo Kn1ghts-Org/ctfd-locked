@@ -1,19 +1,25 @@
+{% from "kn1ghts/symbols.html" import icon %}
+{% from "kn1ghts/stage.html" import stage %}
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{{ self.heading() }} · KN1GHTS</title>
+    <meta name="theme-color" content="#0b0c0a" />
+    <link rel="icon" href="{{ url_for('kn1ghts.static', filename='assets/knight.svg') }}" />
     <link rel="stylesheet" href="{{ url_for('kn1ghts.static', filename='css/agency.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('kn1ghts.static', filename='css/novel.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('kn1ghts.static', filename='css/stage.css') }}" />
+    <script type="module" src="{{ url_for('kn1ghts.static', filename='js/stage.js') }}"></script>
     <link rel="stylesheet" href="{{ url_for('kn1ghts.static', filename='css/auth.css') }}" />
   </head>
-  <body>
+  <body class="agency">
     <main class="auth-page">
-      <a class="auth-home" href="{{ url_for('kn1ghts.index') }}">KN1GHTS agency</a>
+      {{ stage('auth') }}
+      <a class="auth-home tool" href="{{ url_for('kn1ghts.index') }}">{{ icon('back') }}Back to agency</a>
       <section class="auth-file {% block treatment %}{% endblock %}" aria-labelledby="auth-heading">
-        <div class="auth-art">
-          <img src="{{ url_for('kn1ghts.static', filename='assets/badge.svg') }}" alt="" width="112" height="112" />
-        </div>
+        <div class="auth-art"><img src="{{ url_for('kn1ghts.static', filename='assets/knight.svg') }}" alt="" width="40" height="44" />KN1GHTS</div>
         <div class="auth-content">
           <h1 id="auth-heading">{% block heading %}{% endblock %}</h1>
           {% if errors %}

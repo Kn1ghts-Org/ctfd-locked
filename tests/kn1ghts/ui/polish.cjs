@@ -13,7 +13,7 @@ const {
 
 const folder = "archive-training";
 const dossier = "#missions/" + folder;
-const artwork = "/kn1ghts/static/assets/agency-room.svg";
+const artwork = "/kn1ghts/static/assets/study.webp";
 const items = [
   { slug: folder, title: "The Archive Intercept", state: "released" },
   {
@@ -146,10 +146,10 @@ async function main() {
   const sceneBytes = fs.statSync(
     path.resolve(
       __dirname,
-      "../../../CTFd/plugins/kn1ghts/static/assets/agency-room.svg",
+      "../../../CTFd/plugins/kn1ghts/static/assets/study.webp",
     ),
   ).size;
-  assert(sceneBytes < 18000, "Room SVG exceeds 18 KB");
+  assert(sceneBytes < 250000, "Desk foreground exceeds 250 KB");
   try {
     for (const width of [1440, 768, 375]) {
       const page = await browser.newPage({
@@ -194,8 +194,69 @@ async function main() {
       await page.evaluate(() => scrollTo(0, 0));
       await screenshot(page, "after-room-" + width + ".png");
 
+      if (width >= 768) {
+        const caption = page.locator(".overview:visible strong");
+        assert.equal(await caption.innerText(), "Wanted board");
+        await page.mouse.move(8, 100);
+        await page.getByRole("heading", { name: "Detective room" }).focus();
+        assert.equal(await caption.count(), 0);
+        const scene = page.locator("[data-scene]");
+        await page.waitForFunction(() => {
+          const x = (name) =>
+            parseFloat(
+              document.querySelector(".stage-room " + name).style.translate,
+            );
+          return (
+            x(".wall") < 0 &&
+            x(".leather-chair") > x(".writing-desk") &&
+            x(".writing-desk") > innerWidth * 0.018
+          );
+        });
+        for (const [name, prop] of [
+          ["Dossier desk", "desk"],
+          ["Spy phone", "phone"],
+          ["Wanted board", "board"],
+        ]) {
+          await scene.getByRole("link", { name }).hover();
+          assert.equal(await caption.innerText(), name);
+          await page.waitForFunction((prop) => {
+            const outline = document.querySelector(".contours .target." + prop);
+            const paint = document.querySelector(
+              prop === "board"
+                ? ".stage-room .wall"
+                : ".stage-room .writing-desk",
+            );
+            const style = getComputedStyle(outline);
+            return (
+              style.stroke !== "none" &&
+              Number(style.opacity) > 0.5 &&
+              outline.ownerSVGElement.style.translate === paint.style.translate
+            );
+          }, prop);
+        }
+        await page.keyboard.press("Tab");
+        assert.equal(await caption.innerText(), "Dossier desk");
+        await page.keyboard.press("Tab");
+        assert.equal(await caption.innerText(), "Spy phone");
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.mouse.move(width - 8, 100);
+        assert(
+          await scene
+            .locator(".plane")
+            .evaluateAll((nodes) =>
+              nodes.every(
+                (node) => getComputedStyle(node).translate === "none",
+              ),
+            ),
+        );
+      }
+
       await page.getByRole("link", { name: "Dossier desk" }).click();
       await page.getByText("Loading case files…").waitFor();
+      assert.equal(
+        await page.locator("[data-scene]").getAttribute("data-destination"),
+        null,
+      );
       await page.getByText(/Case files could not be loaded/).waitFor();
       await page.getByRole("button", { name: "Refresh files" }).click();
       const index = page.getByRole("link", { name: /The Archive Intercept/ });
@@ -265,7 +326,9 @@ async function main() {
         viewport: { width, height: 900 },
       });
       await scenario(fallback, markup);
-      await fallback.route("**" + artwork, (route) => route.abort());
+      const artSource =
+        width < 768 ? "/kn1ghts/static/assets/agency-room.svg" : artwork;
+      await fallback.route("**" + artSource, (route) => route.abort());
       await fallback.goto(entry + "#room");
       await fallback.locator("[data-art-failed]").waitFor();
       await visibleNavigation(fallback);
@@ -278,7 +341,7 @@ async function main() {
           roomContrast +
           ":1; " +
           startupCount +
-          " unique signed-in landing requests; room SVG " +
+          " unique signed-in landing requests; room illustration " +
           sceneBytes +
           " bytes",
       );

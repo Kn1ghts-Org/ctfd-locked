@@ -1,0 +1,283 @@
+/* Camera space is shared by all three planes and the stationary hit areas. */
+.landing,
+.auth-page,
+.director-briefing,
+[data-outro-scene] {
+  isolation: isolate;
+  position: relative;
+}
+.cutouts {
+  position: absolute;
+  pointer-events: none;
+}
+.stage {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  background: var(--bg);
+}
+.set,
+.plane,
+.stage::after,
+.set::after {
+  position: absolute;
+  inset: 0;
+}
+.plane {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.set {
+  transition: transform 520ms cubic-bezier(0.23, 0.7, 0.28, 1);
+}
+.wall {
+  object-fit: cover;
+}
+.stage-title {
+  z-index: 0;
+}
+.stage-title .set,
+.stage-auth .set,
+.stage-outro .set {
+  inset: -2%;
+}
+.stage-title .set::after,
+.stage-auth .set::after,
+.stage-outro .set::after {
+  content: "";
+  background: linear-gradient(
+    90deg,
+    #090a09f2 0%,
+    #0a0b09d1 35%,
+    #0a0a0875 61%,
+    #07090785
+  );
+}
+.stage-title .wall,
+.stage-auth .wall {
+  object-position: 38% center;
+  transform: scaleX(-1);
+}
+.portrait {
+  width: min(62vw, 74svh);
+  height: auto;
+  left: 71%;
+  top: 7%;
+  transform: translateX(-50%);
+  transform-origin: 50% 20%;
+  mask-image: linear-gradient(black 65%, transparent 98%);
+  transition:
+    transform 520ms ease-out,
+    opacity 230ms;
+}
+.landing[data-question] .portrait {
+  transform: translateX(-55%) scale(1.08);
+}
+.stage::after {
+  content: "";
+  background: linear-gradient(
+    0deg,
+    #090907 1%,
+    #0b0b09eb 12%,
+    #0a0a09c4 21%,
+    transparent 43%,
+    transparent 84%,
+    #0a0a0999
+  );
+}
+.stage-auth {
+  position: fixed;
+}
+.stage-auth .portrait {
+  left: 75%;
+  top: 10%;
+  width: min(55%, 72svh);
+}
+.scene,
+.stage-intro {
+  --frame-width: clamp(102vw, 165svh, 124vw);
+  --frame-height: calc(var(--frame-width) * 941 / 1672);
+  --frame-top: max(0px, 50% - var(--frame-height) * 0.475);
+  --frame-left: calc((100% - var(--frame-width)) * 0.415);
+}
+.stage-room,
+.stage-intro {
+  background: #090a09;
+}
+.stage-room .set,
+.stage-intro .set {
+  top: var(--frame-top);
+  left: var(--frame-left);
+  width: var(--frame-width);
+  height: var(--frame-height);
+  mask-image: linear-gradient(transparent, black 10%, black 84%, transparent);
+}
+.stage-room::after,
+.stage-intro::after {
+  background:
+    linear-gradient(
+      #080907e6,
+      transparent 16%,
+      transparent 62%,
+      #0809076b 78%,
+      #090a09fa
+    ),
+    linear-gradient(
+      90deg,
+      #0a0b0960,
+      transparent 28%,
+      transparent 76%,
+      #09090859
+    );
+}
+.stage-intro::after {
+  background: linear-gradient(
+    #080907dc,
+    transparent 22%,
+    transparent 55%,
+    #090a09eb 78%,
+    #090a09
+  );
+}
+.stage-room .wall {
+  opacity: 0.8;
+}
+.stage-intro .wall {
+  filter: brightness(0.83) saturate(0.72);
+}
+.writing-desk {
+  clip-path: url(#writing-desk);
+}
+.leather-chair {
+  clip-path: url(#leather-chair);
+}
+.stage-intro .writing-desk,
+.stage-intro .leather-chair {
+  filter: saturate(0.82);
+}
+.dust {
+  left: 12%;
+  top: 27%;
+  width: 26%;
+  height: 24%;
+  transform: rotate(24deg);
+  mask-image: radial-gradient(ellipse, #000 15%, transparent 68%);
+}
+.dust::before,
+.dust::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(circle at 22% 30%, #e7cda4a8 0.7px, transparent 1.6px) 0
+      0/32% 64%,
+    radial-gradient(circle at 49% 44%, #e6c89093 0.5px, transparent 1px) 0 0/15%
+      32%,
+    radial-gradient(circle at 77% 54%, #f8dbab85 0.4px, transparent 1.3px) 0
+      0/27% 43%;
+  animation: drift 18s linear infinite alternate;
+}
+.dust::after {
+  animation-duration: 27s;
+  animation-delay: -12s;
+  animation-direction: alternate-reverse;
+  opacity: 0.55;
+}
+@keyframes drift {
+  from {
+    transform: translate(-5%, 14%) rotate(-12deg);
+  }
+  to {
+    transform: translate(5%, -12%) rotate(3deg);
+  }
+}
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .scene:has(.office:not([hidden])) .set {
+    will-change: transform;
+  }
+  /* A single origin keeps motion continuous between objects and on Back. */
+  .stage-room .set {
+    transition-duration: 320ms;
+  }
+  .scene:has(.desk[data-inspected]:not(:focus-visible)) .set {
+    transform: translate(0.55%, -0.2%) scale(1.06);
+  }
+  .scene:has(.phone[data-inspected]:not(:focus-visible)) .set {
+    transform: translate(-0.84%, 0.08%) scale(1.06);
+  }
+  .scene:has(.board[data-inspected]:not(:focus-visible)) .set {
+    transform: translate(-1.3%, 1.62%) scale(1.06);
+  }
+  .scene[data-destination] .set {
+    transition-duration: 450ms;
+  }
+  .scene[data-destination="missions"] .set {
+    transform: translate(12%, -7%) scale(1.76);
+  }
+  .scene[data-destination="phone"] .set {
+    transform: translate(-18%, 0%) scale(1.85);
+  }
+  .scene[data-destination="board"] .set {
+    transform: translate(-26%, 29%) scale(1.74);
+  }
+}
+@media (min-aspect-ratio: 21/10) {
+  .scene,
+  .stage-intro {
+    --frame-width: 210svh;
+    --frame-left: calc((100% - var(--frame-width)) / 2);
+  }
+  .stage-room .set,
+  .stage-intro .set {
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      black 8%,
+      black 92%,
+      transparent
+    );
+  }
+}
+@media (max-width: 880px) {
+  .stage-auth .portrait {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .stage:not(.stage-room),
+  .stage-room .plane:not(.writing-desk),
+  .stage-room::after {
+    display: none;
+  }
+  .stage-room {
+    position: relative;
+    z-index: 0;
+    height: 62.5vw;
+  }
+  .stage-room .set {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    mask-image: none;
+  }
+  .stage-room .writing-desk {
+    clip-path: none;
+  }
+}
+@media (prefers-reduced-motion: reduce), (hover: none) {
+  .plane {
+    translate: none !important;
+  }
+  .dust {
+    display: none;
+  }
+  .choice:hover,
+  .choice:active,
+  .advance:hover .icon {
+    transform: none;
+  }
+}

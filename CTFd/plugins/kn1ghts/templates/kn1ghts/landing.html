@@ -1,25 +1,59 @@
-<section class="landing" data-room-view="landing" aria-labelledby="agency">
-  <div class="recruitment">
-    <img class="agency-mark" src="{{ url_for('kn1ghts.static', filename='assets/badge.svg') }}" width="112" height="112" alt="" />
-    <h1 id="agency" tabindex="-1">KN1GHTS</h1>
-    <div class="briefing" data-bootstrap>
-      <p class="eyebrow" data-status role="status">Loading event timing…</p>
-      <output class="countdown" role="timer" aria-live="off" data-countdown hidden></output>
-      <time data-opening hidden></time>
-      <button class="action" type="button" data-retry hidden>Retry</button>
+<section class="landing hero" id="landing" data-room-view="landing" data-enter aria-labelledby="agency">
+  {{ stage() }}
+  <div class="wrap">
+    <div class="title-bar">
+      <div class="briefing" data-bootstrap>
+        <div>
+          <p class="eyebrow" data-status role="status">Loading event timing…</p>
+          <output class="countdown" role="timer" aria-live="off" data-countdown hidden></output>
+          <time data-opening hidden></time>
+        </div>
+        <button class="action" type="button" data-retry hidden>Retry</button>
+      </div>
+      <div class="tools">
+        <a class="tool rankings" href="#standings" data-nav="standings" aria-label="View standings" title="View standings">{{ icon('cup') }}<span>Standings</span></a>
+        <button class="tool" type="button" data-ambience aria-label="Rain ambience" aria-pressed="false" title="Rain ambience" hidden>{{ icon('mute') }}{{ icon('sound') }}</button>
+        <button class="tool" type="button" data-fullscreen aria-label="Full screen" aria-pressed="false" title="Full screen" hidden>{{ icon('expand') }}{{ icon('shrink') }}</button>
+      </div>
     </div>
-    <div class="actions">
-      {% if not authed() %}
-        {% if registration_visible() %}
-        <a class="action primary" href="{{ url_for('auth.register') }}">Join recruitment</a>
+
+    <div class="recruitment">
+      <h1 id="agency" tabindex="-1" aria-label="KN1GHTS"><span class="nameplate">KN<span class="one">1</span>GHTS</span></h1>
+      <small>Capture the Flag</small>
+      <div class="choices" data-entry-menu>
+        {% if not authed() %}
+          {% if registration_visible() %}
+          <a class="choice" href="{{ url_for('auth.register') }}">Join recruitment</a>
+          {% endif %}
+          <a class="choice" href="{{ url_for('auth.login') }}">Sign in</a>
+        {% else %}
+          <a class="choice" href="{{ url_for('challenges.listing') }}">Open CTFd</a>
+          <a class="choice" href="{{ url_for('kn1ghts.index', workspace='author') }}">Author workspace</a>
         {% endif %}
-        <a class="action" href="{{ url_for('auth.login') }}">Sign in</a>
-      {% else %}
-        <a class="action primary" href="{{ url_for('challenges.listing') }}">Open CTFd</a>
-        <a class="action" href="{{ url_for('kn1ghts.index', workspace='author') }}">Author workspace</a>
-      {% endif %}
+        <a class="choice" href="#room" data-nav="room">{% if authed() and kn1ghts_onboarding|default(false) %}Enter detective room{% else %}Preview detective room{% endif %}</a>
+      </div>
+      <div class="choices" data-replies role="group" aria-label="Reply to the Director" hidden>
+        <button class="choice" type="button" data-reply="deny">I didn’t sign it.</button>
+        <button class="choice" type="button" data-reply="ask">What’s inside?</button>
+        <button class="choice" type="button" data-menu>Back to menu</button>
+      </div>
     </div>
-    <a class="preview-link" href="#room" data-nav="room">Preview detective room</a>
-    <a class="preview-link" href="#standings" data-nav="standings">View standings</a>
+
+    <div class="dialogue" data-prologue>
+      {{ speaker() }}
+      <p class="spoken" data-line aria-live="polite" aria-atomic="true">Come in, detective. An envelope arrived for you just before midnight.</p>
+      <div class="playback" data-controls hidden>
+        <button type="button" class="tool" data-log>{{ icon('book') }}Log</button>
+        <button type="button" class="tool" data-auto aria-pressed="false">{{ icon('auto') }}Auto</button>
+        <button type="button" class="tool" data-hide>{{ icon('eye') }}Hide</button>
+        <button type="button" class="tool advance" data-advance><span>Next</span>{{ icon('next') }}</button>
+      </div>
+    </div>
   </div>
+  <button type="button" class="tool restore" data-restore hidden>{{ icon('eye') }}Show menu</button>
+  <dialog class="logbook" aria-labelledby="log-heading" data-logbook>
+    <h2 id="log-heading">Dialogue log</h2>
+    <ol></ol>
+    <form method="dialog"><button type="submit" class="action">Close</button></form>
+  </dialog>
 </section>

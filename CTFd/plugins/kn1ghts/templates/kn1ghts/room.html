@@ -1,41 +1,48 @@
 <div class="room-main" data-room-shell hidden>
   <div class="room-event" data-room-event hidden>
+    {% if not authed() %}<p class="eyebrow room-preview">ROOM PREVIEW · SIGN IN FOR CASES</p>{% endif %}
+    {% if authed() and kn1ghts_onboarding|default(false) %}
+    <a class="action" data-open-outro href="#outro" hidden>View final report</a>
+    {% endif %}
     <p data-room-event-label role="status"></p>
     <p data-event-restrictions hidden>Submissions and private challenge resources are closed. You can still review your completed dossiers.</p>
     <button class="action" type="button" hidden>Refresh event status</button>
   </div>
-  {% if not authed() %}
-  <p class="eyebrow room-preview">ROOM PREVIEW · NO LIVE CASES</p>
-  {% endif %}
-<section data-room-view="room" hidden>
-  <h1 tabindex="-1">Detective room</h1>
-  {% if authed() and kn1ghts_onboarding|default(false) %}
-  <p><a class="action" data-open-outro href="#outro" hidden>View final report</a></p>
-  {% endif %}
   <div class="scene" data-scene>
-    <img class="scene-art" data-scene-art src="{{ url_for('kn1ghts.static', filename='assets/agency-room.svg') }}" width="1440" height="900" alt="" loading="lazy" decoding="async" />
-    <div class="destinations" aria-label="Room destinations">
-      <a class="action hotspot desk" href="#missions">Dossier desk</a>
-      <a class="action hotspot phone" href="#phone">Spy phone</a>
-      <a class="action hotspot board" href="#board">Wanted board</a>
-    </div>
+    {{ stage('room') }}
+    <section class="office" id="room" data-room-view="room" hidden>
+      <header class="room-title">
+        <h1 tabindex="-1">Detective <em>room</em></h1>
+      </header>
+      <nav class="destinations" aria-label="Room destinations">
+        {% for item, route, label, description in [
+          ('desk', 'missions', 'Dossier desk', 'Read case files, inspect evidence and submit flags.'),
+          ('phone', 'phone', 'Spy phone', 'Check your team roster and read agency messages.'),
+          ('board', 'board', 'Wanted board', 'Review published Fair Play decisions and appeals.')
+        ] %}
+        <a class="hotspot {{ item }}" href="#{{ route }}" aria-describedby="{{ item }}-overview"><span>{{ label }}</span></a>
+        <p class="overview"><strong aria-hidden="true">{{ label }}</strong><span id="{{ item }}-overview">{{ description }}</span></p>
+        {% endfor %}
+      </nav>
+    </section>
   </div>
-</section>
 {% if authed() %}
 {% include "kn1ghts/dossier.html" %}
 {% else %}
-<section class="room-panel dossier" data-room-view="missions" hidden>
+<section class="room-panel dossier" id="missions" data-room-view="missions" hidden>
   <h1 tabindex="-1">Dossier desk</h1>
-  <p>Preview only. This desk will hold released case files.</p>
+  <p>The files are sealed. Sign in to see the cases assigned to your team.</p>
+  <a class="action primary" href="{{ url_for('auth.login') }}">Sign in</a>
   <a class="action" href="#room" data-return>Back to room</a>
 </section>
 {% endif %}
 {% if authed() %}
 {% include "kn1ghts/phone.html" %}
 {% else %}
-<section class="room-panel" data-room-view="phone" hidden>
+<section class="room-panel" id="phone" data-room-view="phone" hidden>
   <h1 tabindex="-1">Spy phone</h1>
-  <p>Preview only. The phone will show agency updates and team messages.</p>
+  <p>Sign in to check your team roster and read messages from the agency.</p>
+  <a class="action primary" href="{{ url_for('auth.login') }}">Sign in</a>
   <a class="action" href="#room" data-return>Back to room</a>
 </section>
 {% endif %}
@@ -44,7 +51,7 @@
 {% if authed() and kn1ghts_onboarding|default(false) %}
 {% include "kn1ghts/outro.html" %}
 {% endif %}
-<section class="room-panel" data-room-view="mode" hidden>
+<section class="room-panel" id="mode" data-room-view="mode" hidden>
   <h1 tabindex="-1">Display mode</h1>
   <p>Open the standard CTFd challenge list.</p>
   {% if authed() and kn1ghts_onboarding|default(false) %}
