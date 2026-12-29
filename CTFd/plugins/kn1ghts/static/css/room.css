@@ -65,7 +65,7 @@
 }
 .wordmark {
   letter-spacing: 0.105em;
-  font: 500 clamp(1.08rem, 1.62vw, 1.8rem)/1 var(--title);
+  font: 500 clamp(1.08rem, 1.62vw, 1.8rem) / 1 var(--title);
   padding-top: 0.24em;
 }
 .wordmark::before {
@@ -147,6 +147,16 @@
   isolation: isolate;
   overflow: hidden;
 }
+.office {
+  --ink: #ffedca;
+  --brass: #f1bb66;
+}
+.office .room-title h1 {
+  font-weight: 750;
+}
+.room-title em {
+  color: var(--brass);
+}
 .overview {
   color: var(--muted);
   font-size: 1rem;
@@ -164,6 +174,13 @@
   text-decoration: none;
   color: var(--ink);
   font: 500 1.27rem/1.2 var(--serif);
+}
+.hotspot.approach {
+  --marker-y: 40%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
 }
 .hotspot:hover,
 .hotspot:focus-visible {
@@ -203,9 +220,9 @@
   .scene:not([data-art-failed]) .overview {
     position: absolute;
     z-index: 1;
-    bottom: 5.4svh;
+    bottom: 4svh;
     left: var(--gap);
-    max-width: 51%;
+    max-width: 40%;
     pointer-events: none;
   }
   .room-title h1,
@@ -213,41 +230,34 @@
     display: block;
     color: var(--ink);
     margin: 0;
-    font: 400 clamp(2.45rem, 4vw, 5rem)/1.03 var(--title);
+    font: 700 clamp(2rem, min(4vw, 6svh), 5rem) / 1.03 var(--title);
     letter-spacing: -0.034em;
+    text-shadow:
+      0 3px 1px #0c0704,
+      0 0 16px #0c0704;
   }
   .room-event .action {
     margin-bottom: 0.6rem;
   }
   .scene:not([data-art-failed]) .hotspot {
     position: absolute;
-    left: calc(var(--frame-left) + var(--frame-width) * var(--x));
-    top: calc(var(--frame-top) + var(--frame-height) * var(--y));
+
+    left: var(--x);
+    top: var(--y);
+    width: var(--w);
+    height: var(--h);
     transform: translate(-50%, -50%);
-    width: calc(var(--frame-width) * var(--w));
-    height: calc(var(--frame-height) * var(--h));
     min-width: 44px;
-    border: none;
+    cursor: pointer;
     outline: none;
     color: var(--ink);
   }
-  .desk {
-    --x: 0.409;
-    --y: 0.536;
-    --w: 0.206;
-    --h: 0.12;
+  .hotspot.desk,
+  .hotspot.phone {
+    z-index: 1;
   }
-  .phone {
-    --x: 0.64;
-    --y: 0.487;
-    --w: 0.13;
-    --h: 0.134;
-  }
-  .board {
-    --x: 0.717;
-    --y: 0.23;
-    --w: 0.253;
-    --h: 0.31;
+  .scene:not([data-art-failed]) .hotspot:focus-visible {
+    outline: 2px solid var(--brass);
   }
   .scene:not([data-art-failed]) .hotspot span {
     position: absolute;
@@ -257,31 +267,20 @@
     white-space: nowrap;
     clip-path: inset(50%);
   }
-  /* The ink follows each painted object. The larger hit area stays still. */
-  .contours .target {
-    vector-effect: non-scaling-stroke;
-    stroke: #f2d39c;
-    stroke-width: 1.25px;
-    stroke-linejoin: round;
-    fill: #f7ce8b;
-    fill-opacity: 0.075;
-    opacity: 0.16;
-    transition: opacity 180ms ease;
-  }
-  .contours .board {
-    opacity: 0.1;
-  }
-  .scene:has([data-inspected]) .target,
-  .scene[data-destination] .target {
-    opacity: 0;
-  }
-  .scene:has(.desk[data-inspected]) .target.desk,
-  .scene:has(.phone[data-inspected]) .target.phone,
-  .scene:has(.board[data-inspected]) .target.board {
-    opacity: 0.8;
-  }
-  .scene:has(.hotspot:focus-visible) .target {
-    stroke-width: 2.5px;
+
+  .scene:not([data-destination], [data-art-failed])
+    .hotspot[data-inspected]::after {
+    content: "";
+    position: absolute;
+    top: var(--marker-y, 8%);
+    left: 50%;
+    width: 0.63rem;
+    height: 0.63rem;
+    transform: rotate(45deg);
+    border: 2px solid #291408;
+    outline: 1px solid #ffe5a2;
+    background: #ffda82;
+    box-shadow: 0 0 16px #ffb34a;
   }
   .scene:not([data-art-failed]) .overview {
     display: none;
@@ -290,7 +289,7 @@
   }
   .scene:not([data-art-failed]) .overview strong {
     margin-bottom: 0.35rem;
-    font-style: italic;
+    color: var(--ink);
   }
   .scene:not([data-art-failed]):has([data-inspected]) .room-title h1 {
     opacity: 0;
@@ -314,7 +313,7 @@
   }
   .scene:has(.office:not([hidden])) {
     will-change: opacity;
-    transition: opacity 250ms ease-out;
+    transition: opacity 90ms ease-out;
   }
   .scene[data-destination]:has(.office[hidden]) {
     display: block;
@@ -323,15 +322,11 @@
     z-index: -1;
     pointer-events: none;
     opacity: 0.19;
-    transition: opacity 250ms ease-out 160ms;
-  }
-  .scene[data-destination] .dust::before,
-  .scene[data-destination] .dust::after {
-    animation-play-state: paused;
+    transition: opacity 90ms ease-out;
   }
   .room-main:has(.scene[data-destination]) .room-event,
   .scene[data-destination] ~ :is(.room-panel, .case-desk):not([hidden]) {
-    animation: unfold 260ms cubic-bezier(0.23, 1, 0.32, 1) 180ms backwards;
+    animation: unfold 100ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
   }
   @keyframes unfold {
     from {
@@ -478,18 +473,44 @@
   }
   .destinations {
     display: grid;
-    gap: 0.65rem;
-    padding: 1rem;
+    padding: 0 1rem 1rem;
   }
   .hotspot {
     justify-content: flex-start;
+    border-top: 1px solid #67461d;
+    min-height: 3.9rem;
+    font-weight: 600;
+  }
+  /* The mobile list and the pictured objects share the same controls. */
+  .scene:not([data-art-failed])
+    :is(.approach, .hotspot.desk, .hotspot.phone)::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    left: 33%;
+    top: 20vw;
+    width: 34%;
+    height: 25vw;
+  }
+  .scene:not([data-art-failed]) .hotspot.desk::before {
+    left: 24%;
+    top: 29vw;
+    width: 42%;
+    height: 21vw;
+  }
+  .scene:not([data-art-failed]) .hotspot.phone::before {
+    left: 67%;
+    top: 18vw;
+    width: 20%;
+    height: 25vw;
   }
   .hotspot::after {
     content: "";
     height: 7px;
     width: 7px;
     transform: rotate(45deg);
-    border: 1px solid var(--rim);
+    border-top: 2px solid var(--brass);
+    border-right: 2px solid var(--brass);
     margin-left: auto;
   }
   .room-panel,
@@ -500,4 +521,708 @@
   .room-panel h1 {
     font-size: 1.7rem;
   }
+}
+
+.scene-arrows {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.scene-arrow {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  padding: 0;
+  width: 4rem;
+  height: 4rem;
+  color: #f6d594;
+  filter: drop-shadow(0 2px 2px #040403);
+  pointer-events: auto;
+  cursor: pointer;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.scene-arrow svg {
+  transform: rotate(var(--angle, 0deg));
+}
+.scene-arrow[data-step="left"] {
+  left: 2vw;
+  --angle: -90deg;
+}
+.scene-arrow[data-step="right"] {
+  right: 2vw;
+  --angle: 90deg;
+}
+.scene-arrow[data-step="forward"] {
+  left: 50%;
+  top: auto;
+  bottom: 3.5svh;
+  transform: translateX(-50%);
+}
+.scene:not([data-vantage="office"]) [data-step="forward"] {
+  --angle: 180deg;
+}
+.scene-arrow span {
+  position: absolute;
+  top: 100%;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  opacity: 0;
+  text-shadow: 0 1px 3px black;
+}
+[data-step="left"] span {
+  left: 20%;
+}
+[data-step="right"] span {
+  right: 20%;
+}
+[data-step="forward"] span {
+  top: auto;
+  bottom: 100%;
+}
+.scene-arrow:is(:hover, :focus-visible) {
+  color: #ffefc9;
+}
+.scene-arrow:is(:hover, :focus-visible) span {
+  opacity: 1;
+}
+.scene[data-art-failed] .scene-arrows,
+.hotspot[hidden],
+.hotspot[hidden] + .overview {
+  display: none;
+}
+@media (max-width: 767px) {
+  .scene-arrows {
+    height: 62.5vw;
+  }
+  .scene-arrow {
+    width: 48px;
+    height: 48px;
+  }
+  .scene-arrow svg {
+    width: 34px;
+    height: 34px;
+  }
+  .scene-arrow[data-step="forward"] {
+    bottom: 0;
+  }
+  .scene-arrow span {
+    display: none;
+  }
+}
+/* Still renders use the same 8:5 frame as the camera proofs. */
+@media (min-width: 768px) {
+  .scene:not([data-model], [data-art-failed]) .destinations {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(100%, max(160svh, 48rem));
+    aspect-ratio: 8/5;
+  }
+  [data-vantage="office"] .hotspot.approach {
+    --x: 50%;
+    --y: 52%;
+    --w: 34%;
+    --h: 39%;
+  }
+  [data-vantage="office"] .hotspot.board {
+    --x: 64.5%;
+    --y: 28.6%;
+    --w: 21.3%;
+    --h: 23.2%;
+  }
+  [data-vantage="office"] .hotspot.records {
+    --x: 24.8%;
+    --y: 46%;
+    --w: 21.7%;
+    --h: 32%;
+  }
+  [data-vantage="desk"] .hotspot.desk {
+    --x: 45.8%;
+    --y: 63.5%;
+    --w: 43.2%;
+    --h: 31.2%;
+  }
+  [data-vantage="desk"] .hotspot.phone {
+    --x: 77%;
+    --y: 48.7%;
+    --w: 19.85%;
+    --h: 38.3%;
+  }
+  [data-vantage="archives"] .hotspot.records {
+    --x: 46.4%;
+    --y: 52.5%;
+    --w: 57%;
+    --h: 85%;
+  }
+  [data-vantage="evidence"] .hotspot.board {
+    --x: 49.7%;
+    --y: 49%;
+    --w: 70.8%;
+    --h: 78%;
+  }
+}
+
+.motion-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  min-width: 44px;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--brass);
+  cursor: pointer;
+  padding: 0 0.5rem;
+}
+.motion-toggle[aria-pressed="true"] .off {
+  display: none;
+}
+.motion-toggle[aria-pressed="false"] {
+  color: #dbd3c4;
+}
+.motion-toggle:not(:disabled):hover {
+  color: var(--ink);
+}
+.motion-toggle:disabled {
+  cursor: default;
+}
+@media (max-width: 1100px) {
+  .motion-toggle span {
+    display: none;
+  }
+}
+.room-main:has([data-instant])
+  :is(.scene, .room-event, .room-panel, .case-desk, .overview, .scene-arrow) {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Leave the hinged device visible alongside the live phone controls. */
+.room-main
+  .scene[data-destination="phone"]:has(.office[hidden]):not([data-art-failed]) {
+  display: block;
+  position: fixed;
+  inset: 0 48% 0 0;
+  height: 100svh;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 1;
+  transition: none;
+}
+.scene[data-destination="phone"]:has(.office[hidden]) .stage-room::after {
+  background:
+    linear-gradient(90deg, transparent 75%, var(--bg)),
+    linear-gradient(var(--bg), transparent 20%, transparent 79%, var(--bg));
+}
+.room-main:has(
+    .scene[data-destination="phone"]:not([data-art-failed])
+  )::before {
+  content: none;
+}
+@media (min-width: 768px) {
+  .scene[data-destination="phone"]:not([data-art-failed]) ~ #phone,
+  .room-main:has(.scene[data-destination="phone"]:not([data-art-failed]))
+    .room-event {
+    margin-left: auto;
+    margin-right: 0;
+    width: 48%;
+  }
+  .scene[data-destination="phone"] ~ #phone {
+    animation: none;
+  }
+}
+@media (max-width: 767px) {
+  .room-main
+    .scene[data-destination="phone"]:has(.office[hidden]):not(
+      [data-art-failed]
+    ) {
+    position: relative;
+    inset: auto;
+    height: auto;
+    margin-inline: -1rem;
+  }
+  .scene[data-destination="phone"]:has(.office[hidden]) .stage-room::after {
+    background: linear-gradient(
+      var(--bg),
+      transparent 14%,
+      transparent 82%,
+      var(--bg)
+    );
+  }
+}
+
+/* The interactive glass follows the projected corners of the 3D handset. */
+.scene[data-destination="phone"] .touchscreen {
+  position: absolute;
+  z-index: 2;
+  container-type: size;
+  transform-origin: top left;
+  pointer-events: auto;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: 17% 83%;
+  background: radial-gradient(ellipse at 50% 0%, #0a344d, #011522 72%);
+  color: #c8f6ff;
+  font-family: system-ui, sans-serif;
+  line-height: 1.2;
+  border: 1px solid #2a97b7;
+  box-shadow:
+    0 0 11px #008cf944,
+    inset 0 0 18px #008cff22;
+}
+.scene[data-model]:not(:has(canvas[data-cover="open"])) .touchscreen {
+  visibility: hidden;
+}
+.touchscreen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(transparent 0 3px, #4ecbff0a 3px 4px);
+}
+.touchscreen button,
+.touchscreen a {
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  overflow-wrap: anywhere;
+}
+.touchscreen :is(button, a):is(:hover, :focus-visible) {
+  outline: 1px solid #82ecff;
+  outline-offset: -2px;
+  background: #0d4a69;
+  color: white;
+}
+.touchscreen svg {
+  width: 12cqw;
+  height: 12cqw;
+  color: #6ce4ff;
+  filter: drop-shadow(0 0 5px #16cfff66);
+}
+.terminal-bar {
+  display: flex;
+  align-items: center;
+  gap: 4cqw;
+  padding-inline: 5cqw;
+  font: 700 6cqw/1 var(--mono);
+  color: #95efff;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid #2984a0;
+}
+.terminal-bar .signal {
+  margin-left: auto;
+  font-size: 5cqw;
+}
+.terminal-bar button {
+  height: 100%;
+  width: 17cqw;
+  margin-left: -4cqw;
+}
+.terminal-body {
+  font-size: clamp(12px, 5.7cqw, 19px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #2998be #041522;
+  overflow-wrap: anywhere;
+  padding: 5cqw;
+}
+.terminal-body.apps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 2.3cqw;
+  padding: 3cqw;
+  overflow: hidden;
+}
+.apps button {
+  border: 1px solid #195575;
+  border-radius: 2cqw;
+  background: linear-gradient(#0e3650aa, #08283a66);
+  font-weight: 600;
+  line-height: 1.1;
+  gap: 2.4cqw;
+  flex-direction: column;
+  font-size: clamp(11px, 5.3cqw, 18px);
+}
+.terminal-name {
+  display: block;
+  font-size: 7cqw;
+  color: #84ecff;
+  margin-bottom: 4cqw;
+}
+.terminal-body p {
+  line-height: 1.4;
+  white-space: pre-wrap;
+  margin: 3cqw 0;
+}
+.terminal-row,
+.touchscreen .terminal-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border-bottom: 1px solid #255574;
+  min-height: 17cqw;
+  padding: 3cqw 0;
+  gap: 2cqw;
+  text-align: left;
+}
+.terminal-row strong {
+  text-align: right;
+  color: #77e1ff;
+}
+.touchscreen .terminal-entry {
+  justify-content: flex-start;
+  gap: 3cqw;
+}
+.terminal-entry span {
+  font: 5cqw var(--mono);
+  color: #80c3de;
+}
+.terminal-entry::after {
+  content: "›";
+  margin-left: auto;
+  color: #78eeff;
+  font-size: 7cqw;
+}
+.room-main
+  .scene[data-destination="phone"]:has(.office[hidden]):not([data-art-failed]) {
+  z-index: 0;
+}
+@media (max-width: 767px) {
+  .scene[data-destination="phone"] .stage-room {
+    aspect-ratio: 4/5;
+    max-height: 72svh;
+    width: 100%;
+  }
+}
+
+.room-main:has(.scene[data-destination="phone"] .office[hidden]) .room-event {
+  position: relative;
+  z-index: 1;
+}
+.scene[data-destination="phone"]:not([data-model]) .stage-room {
+  container-type: size;
+}
+.scene[data-destination="phone"]:not([data-model]) .room-still {
+  position: absolute;
+  width: min(100cqw, 160cqh);
+  height: auto;
+  max-width: none;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+@container (max-width:689px) {
+  .scene[data-destination="phone"]:not([data-model]) .room-still {
+    width: min(285cqw, 250cqh);
+    transform: translate(-36.5%, -56%);
+  }
+}
+
+.terminal-bar strong {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.terminal-row strong {
+  flex-shrink: 0;
+  max-width: 52%;
+}
+
+.poster-pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  color: var(--brass);
+  font: bold 0.95rem var(--mono);
+  z-index: 4;
+}
+.poster-pages button {
+  width: 44px;
+  height: 44px;
+  background: #180f09ed;
+  color: inherit;
+  border: 1px solid #af8d5c;
+  font: 1.7rem Georgia;
+  cursor: pointer;
+}
+.poster-pages button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+@media (min-width: 768px) {
+  .poster-pages {
+    position: absolute;
+    bottom: 2.7svh;
+    right: var(--gap);
+    background: #0e0c09;
+  }
+  .room-main:has(.poster-pages:not([hidden])) .room-event {
+    visibility: hidden;
+  }
+}
+
+/* The file index sits on the right leaf of the open model. Its position
+   follows the camera. The case reader and deep links keep their full page. */
+.room-main:has(.scene[data-files])::before {
+  content: none;
+}
+.room-main .scene[data-files]:has(.office[hidden]):not([data-art-failed]) {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 1;
+  height: 100svh;
+  transition: none;
+}
+.scene[data-files] .stage-room::after {
+  background:
+    linear-gradient(#090704de, transparent 15%, transparent 83%, #090704eb),
+    radial-gradient(ellipse, #2d10000a 28%, #100a05b0);
+}
+.scene[data-files] ~ #missions:not([hidden]) {
+  --brass: #67321b;
+  --ink: #2c1a0d;
+  --muted: #513728;
+  --paper: #512f1d;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+  animation: none;
+  max-width: none;
+  display: block;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #6139198c transparent;
+}
+.scene[data-files] ~ #missions .case-layout {
+  display: block;
+}
+.scene[data-files] ~ #missions .case-directory h2 {
+  color: #452915;
+  font: 700 clamp(1.15rem, 3.2svh, 2.1rem) / 1.2 var(--title);
+  text-transform: none;
+  letter-spacing: -0.03em;
+  padding: 0 0 0.34em;
+  margin: 0 0 0.72em;
+  border-bottom: 3px double #6b402c;
+}
+.scene[data-files] ~ #missions .case-folders {
+  gap: clamp(21px, 2.65svh, 32px);
+  padding: 0.6rem 0.5rem 0.9rem 0.12rem;
+  counter-reset: folio;
+}
+.scene[data-files] ~ #missions .case-folders li {
+  counter-increment: folio;
+}
+.scene[data-files] ~ #missions .case-folder {
+  --folder-color: #733927;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  color: #2c1a0d;
+  gap: 0.24rem 0.4rem;
+  min-height: clamp(65px, 10svh, 118px);
+  padding: 0.65rem 0.9rem 0.68rem 1rem;
+  background:
+    linear-gradient(105deg, #e7c48c88, #ffeecd50),
+    url("../assets/stationery.webp") center/cover;
+  box-shadow:
+    0 2px 0 #7c502b,
+    2px 4px 0 #c29055,
+    3px 5px 0 #744324,
+    2px 8px 12px #34160570;
+  border: 1px solid #79512d;
+  border-left: 5px solid var(--folder-color);
+  transition: transform 100ms ease-out;
+}
+.scene[data-files] ~ #missions li:nth-child(3n + 2) .case-folder {
+  --folder-color: #37483a;
+}
+.scene[data-files] ~ #missions li:nth-child(3n) .case-folder {
+  --folder-color: #795124;
+}
+.scene[data-files] ~ #missions .case-folder::before {
+  position: absolute;
+  left: -5px;
+  bottom: 100%;
+  content: "FILE  " counter(folio, decimal-leading-zero);
+  background: var(--folder-color);
+  color: #ffe3b3;
+  font: bold 0.66rem/1 var(--mono);
+  letter-spacing: 0.13em;
+  padding: 0.26rem 1.4rem 0.2rem 0.65rem;
+  clip-path: polygon(0 0, 85% 0, 100% 100%, 0 100%);
+}
+.scene[data-files] ~ #missions .case-folder strong {
+  font: 700 clamp(1rem, 2.45svh, 1.55rem) / 1.13 var(--serif, Georgia, serif);
+}
+.scene[data-files] ~ #missions .case-stamp {
+  grid-area: 1/2;
+  color: var(--folder-color);
+  font: bold 0.66rem/1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border: 1px solid;
+  padding: 0.23rem;
+  transform: rotate(-3deg);
+}
+.scene[data-files] ~ #missions .case-folder:not([data-file]) span:last-child {
+  grid-column: 1/-1;
+  font:
+    italic 0.91rem/1.17 Georgia,
+    serif;
+  color: #593e28;
+}
+.scene[data-files] ~ #missions .case-folder:is(:hover, :focus-visible) {
+  outline: 2px solid #542211;
+  outline-offset: 2px;
+  transform: translateX(4px);
+}
+.room-main:has(.scene[data-files]) .action {
+  color: #ffe6b9;
+  background: #1d140ddd;
+  border: 1px solid #9a774a;
+}
+.room-main:has(.scene[data-files]) .action:hover {
+  background: #412a19;
+}
+.scene[data-files] ~ #missions .case-header {
+  padding: 0;
+  border: none;
+}
+.scene[data-files] ~ #missions .case-status:not(:empty) {
+  font-weight: 600;
+  padding: 0.9rem 0;
+}
+@media (min-width: 768px) and (min-height: 580px) {
+  body:has(.scene[data-files]) .masthead {
+    position: absolute;
+    inset: 0 0 auto;
+    background: transparent;
+  }
+  .room-main:has(.scene[data-files]) {
+    padding: 0;
+    min-height: 100svh;
+  }
+  .room-main:has(.scene[data-files]) .room-event {
+    position: absolute;
+    bottom: 2.4svh;
+    left: var(--gap);
+    margin: 0;
+    font-size: 0.82rem;
+    max-width: 35%;
+  }
+  .scene[data-files] ~ #missions:not([hidden]) {
+    position: absolute;
+    left: var(--file-left, 52%);
+    top: var(--file-top, 19svh);
+    width: var(--file-width, 28%);
+    height: var(--file-height, 61svh);
+    padding: 0.35rem;
+  }
+  .room-main:has(.scene[data-files]:not([data-model])) {
+    --page-scale: min(100svh, 62.5vw);
+    --file-left: calc(50vw + var(--page-scale) * 0.023) !important;
+    --file-top: calc(50svh - var(--page-scale) * 0.303) !important;
+    --file-width: calc(var(--page-scale) * 0.461) !important;
+    --file-height: calc(var(--page-scale) * 0.601) !important;
+  }
+  .scene[data-files] ~ #missions .case-header > div:first-child,
+  .scene[data-files] ~ .dossier h1 {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .scene[data-files] ~ #missions .case-actions,
+  .scene[data-files] ~ .dossier .file-login {
+    position: fixed;
+    bottom: 2.2svh;
+    right: var(--gap);
+    display: flex;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+    justify-content: end;
+    max-width: 64vw;
+  }
+  .scene[data-files] ~ .dossier p {
+    font:
+      bold 1.4rem/1.5 Georgia,
+      serif;
+    padding-top: 1rem;
+  }
+  .scene[data-files][data-model]:not(:has(canvas[data-folder="open"]))
+    ~ #missions
+    .case-layout:not(:focus-within) {
+    opacity: 0;
+  }
+}
+@media (max-width: 767px), (max-height: 579px) {
+  .room-main .scene[data-files]:has(.office[hidden]):not([data-art-failed]) {
+    display: block;
+    position: relative;
+    inset: auto;
+    margin: 0 auto;
+    max-width: 38rem;
+    height: auto;
+    min-height: auto;
+    aspect-ratio: 8/5;
+  }
+  .scene[data-files] .stage-room {
+    position: absolute;
+    inset: 0;
+  }
+  .room-main .scene[data-files] ~ #missions:not([hidden]) {
+    max-width: 38rem;
+    margin: auto;
+    background: #d0a062;
+    padding: 1rem;
+    box-shadow: inset 0 0 30px #71441f66;
+  }
+  .scene[data-files] ~ #missions .case-actions,
+  .scene[data-files] ~ #missions .file-login {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-block: 0.8rem;
+  }
+  .scene[data-files] ~ #missions .eyebrow {
+    display: none;
+  }
+  .scene[data-files] ~ #missions h1 {
+    color: #342316;
+  }
+}
+.scene[data-instant] ~ #missions :is(.case-folder, .case-paper) {
+  animation: none;
+  transition: none;
 }

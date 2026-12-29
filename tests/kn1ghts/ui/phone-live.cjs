@@ -34,6 +34,7 @@ async function openPhone(page) {
   await page.goto(room + "#room");
   await page.getByRole("heading", { name: "Detective room" }).waitFor();
   await page.locator("dialog[data-onboarding]").waitFor({ state: "hidden" });
+  await page.getByRole("button", { name: "Approach desk" }).click();
   const trigger = page.getByRole("link", { name: "Spy phone", exact: true });
   await trigger.focus();
   await page.keyboard.press("Enter");
